@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D 語文特戰隊：注音・生字・英文射擊大作戰｜快樂學習小教室</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0b1120;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      color: #f8fafc;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 10;
+    }
+    .top-bar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      backdrop-filter: blur(6px);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+    .stat-panel { min-width: 175px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: #e2e8f0;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    #hp-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.14s ease;
+    }
+    .combo-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    /* 中央頂部：語文目標題目卡 */
+    .quest-panel {
+      text-align: center;
+      min-width: min(360px, 50vw);
+      max-width: 460px;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
+      pointer-events: auto;
+      padding: 8px 16px;
+    }
+    .quest-panel.fever {
+      border-color: #facc15;
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.6);
+      background: rgba(66, 32, 6, 0.9);
+    }
+    .quest-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.5px;
+    }
+    .quest-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 4px 0;
+    }
+    #quest-prompt {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+      color: #fef08a;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    #btn-speak {
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+      white-space: nowrap;
+    }
+    #btn-speak:active { transform: scale(0.95); }
+    #quest-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .right-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    #radar-canvas {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+    }
+    .weapon-panel {
+      text-align: right;
+      min-width: 150px;
+    }
+    #weapon-name { font-size: 12px; font-weight: 800; color: #38bdf8; }
+    #ammo-text { font-size: 18px; font-weight: 900; color: #fff; }
+    #reload-hint { font-size: 11px; color: #fbbf24; min-height: 14px; }
+    #btn-pause {
+      pointer-events: auto;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.86);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 準星與回饋 */
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+    }
+    #crosshair::before, #crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 2px;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+    }
+    #crosshair::before { top: 13px; left: 3px; width: 22px; height: 2px; }
+    #crosshair::after { left: 13px; top: 3px; width: 2px; height: 22px; }
+
+    #sniper-scope {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 8;
+      background: radial-gradient(circle at center, transparent 34%, rgba(2, 6, 23, 0.96) 36%);
+    }
+    #sniper-scope::before, #sniper-scope::after {
+      content: "";
+      position: absolute;
+      background: rgba(56, 189, 248, 0.55);
+    }
+    #sniper-scope::before { top: 50%; left: 15%; right: 15%; height: 1px; }
+    #sniper-scope::after { left: 50%; top: 10%; bottom: 10%; width: 1px; }
+
+    #hit-marker {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 26px;
+      height: 26px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      border: 3px solid #22c55e;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+    #hit-marker.wrong { border-color: #ef4444; }
+    #damage-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      box-shadow: inset 0 0 90px rgba(220, 38, 38, 0.85);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    #toast {
+      position: absolute;
+      top: 126px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 185, 129, 0.94);
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      z-index: 25;
+    }
+
+    /* 武器快捷列 */
+    .weapon-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 6px;
+      border-radius: 12px;
+      pointer-events: auto;
+      z-index: 25;
+      max-width: 62vw;
+    }
+    .w-slot {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .w-slot.active {
+      color: #fff;
+      background: rgba(2, 132, 199, 0.72);
+      border-color: #38bdf8;
+    }
+
+    /* 平板觸控區 */
+    #touch-zones {
+      position: fixed;
+      inset: 0;
+      pointer-events: auto;
+      z-index: 5;
+    }
+    #joystick-base {
+      position: fixed;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      display: none;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 15;
+    }
+    #joystick-stick {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.75);
+      border: 2px solid #e0f2fe;
+      transform: translate(-50%, -50%);
+    }
+    .action-buttons {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 30;
+      pointer-events: auto;
+    }
+    .sub-actions { display: flex; gap: 8px; }
+    .btn-circle {
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-small { width: 52px; height: 52px; font-size: 11px; text-align: center; line-height: 1.15; }
+    .btn-small.toggled { background: rgba(56, 189, 248, 0.55); border-color: #7dd3fc; }
+    #btn-fire {
+      width: 86px;
+      height: 86px;
+      font-size: 17px;
+      background: rgba(220, 38, 38, 0.86);
+      border: 3px solid rgba(254, 202, 202, 0.88);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
+    }
+
+    /* 選單與結算遮罩 */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.94), rgba(2, 6, 23, 0.98));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-box {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-radius: 18px;
+      padding: 20px 22px;
+      width: min(760px, 96vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .back-link {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    h1 {
+      margin: 4px 0 6px;
+      font-size: clamp(22px, 4vw, 34px);
+      color: #fde047;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-tab {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.72);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      border-color: #38bdf8;
+      background: rgba(2, 132, 199, 0.42);
+      color: #fff;
+    }
+    .config-card {
+      background: rgba(30, 41, 59, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .select-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .field select, .field input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      pointer-events: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .preview-chars {
+      font-size: 13px;
+      color: #fde68a;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+    .map-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .map-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.7);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .map-btn.selected {
+      border-color: #facc15;
+      background: rgba(202, 138, 4, 0.32);
+      color: #fef08a;
+    }
+    .primary-btn {
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+    }
+    .secondary-btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: rgba(51, 65, 85, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .wrong-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .wrong-chip {
+      background: rgba(127, 29, 29, 0.75);
+      border: 1px solid #f87171;
+      color: #fef2f2;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0;
+      padding: 10px 14px;
+      background: rgba(30, 41, 59, 0.7);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    @media (max-width: 640px) {
+      .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+      .stat-panel { min-width: 128px; }
+      #radar-canvas { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="damage-vignette"></div>
+  <div id="sniper-scope"></div>
+
+  <!-- 遊戲中 HUD -->
+  <div id="hud">
+    <div id="touch-zones"></div>
+    <div id="joystick-base"><div id="joystick-stick"></div></div>
+
+    <div class="top-bar">
+      <div class="panel stat-panel">
+        <div class="bar-label"><span>生命值</span><span id="hp-text">100 / 100</span></div>
+        <div class="bar-bg"><div id="hp-fill"></div></div>
+        <div class="combo-row">
+          <span id="score-text">答對：0 題</span>
+          <span id="combo-text">連擊 ×0</span>
+        </div>
+      </div>
+
+      <!-- 中央語文目標卡 -->
+      <div class="panel quest-panel" id="quest-panel">
+        <div class="quest-tag" id="quest-tag">聽聲音・射擊正確目標</div>
+        <div class="quest-main">
+          <span id="quest-prompt">載入中...</span>
+          <button type="button" id="btn-speak">🔊 重聽 (H)</button>
+        </div>
+        <div id="quest-sub">瞄準頭頂有正確答案的目標開火！</div>
+      </div>
+
+      <div class="right-stack">
+        <div class="right-top">
+          <canvas id="radar-canvas" width="110" height="110"></canvas>
+          <div class="panel weapon-panel">
+            <div id="weapon-name">M4A1 突擊步槍</div>
+            <div id="ammo-text">30 / ∞</div>
+            <div id="reload-hint"></div>
+          </div>
+        </div>
+        <button type="button" id="btn-pause">暫停 (P)</button>
+      </div>
+    </div>
+
+    <div id="toast">答對了！</div>
+    <div id="crosshair"></div>
+    <div id="hit-marker"></div>
+
+    <div class="weapon-bar">
+      <div class="w-slot active" data-idx="0">1. M4A1步槍</div>
+      <div class="w-slot" data-idx="1">2. M870散彈</div>
+      <div class="w-slot" data-idx="2">3. MP5衝鋒</div>
+      <div class="w-slot" data-idx="3">4. 巴雷特狙擊</div>
+    </div>
+
+    <div class="action-buttons">
+      <div class="sub-actions">
+        <button type="button" class="btn-circle btn-small" id="btn-touch-speak">🔊<br>重聽</button>
+        <button type="button" class="btn-circle btn-small" id="btn-zoom">開鏡</button>
+        <button type="button" class="btn-circle btn-small" id="btn-reload">換彈</button>
+      </div>
+      <button type="button" class="btn-circle" id="btn-fire">開火</button>
+    </div>
+  </div>
+
+  <!-- 開始選單 -->
+  <div class="overlay-screen" id="start-screen">
+    <div class="modal-box">
+      <div class="top-nav">
+        <a class="back-link" href="../index.html">← 回快樂學習小教室</a>
+        <span style="color:#fbbf24;font-weight:800;" id="total-mastered-text">累計答對：0 題</span>
+      </div>
+      <h1>🎯 3D 語文特戰隊：射擊大作戰</h1>
+      <p class="subtitle">直接連動快樂學習小教室題庫！聽發音找正確的<strong>國小課本生字、注音符號或英文單字</strong>，瞄準頭頂字牌射擊，連對 5 題啟動狂熱模式！</p>
+
+      <!-- 四大學習模式 -->
+      <div class="mode-tabs" id="mode-tabs">
+        <button type="button" class="mode-tab active" data-mode="hanzi">📝 國小課本生字</button>
+        <button type="button" class="mode-tab" data-mode="zhuyin">✏️ 注音 37 音</button>
+        <button type="button" class="mode-tab" data-mode="english">🔤 英文單字</button>
+        <button type="button" class="mode-tab" data-mode="custom">✨ 自訂考字</button>
+      </div>
+
+      <!-- 模式設定區 -->
+      <div class="config-card">
+        <!-- 國小生字選項 -->
+        <div id="cfg-hanzi">
+          <div class="select-row">
+            <div class="field">
+              <label>版本</label>
+              <select id="sel-pub">
+                <option value="kangxuan">康軒</option>
+                <option value="nanyi">南一</option>
+                <option value="hanlin">翰林</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>年級</label>
+              <select id="sel-grade">
+                <option value="1">一年級</option>
+                <option value="2">二年級</option>
+                <option value="3">三年級</option>
+                <option value="4">四年級</option>
+                <option value="5">五年級</option>
+                <option value="6">六年級</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>學期</label>
+              <select id="sel-sem">
+                <option value="1">上學期</option>
+                <option value="2">下學期</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>課次</label>
+              <select id="sel-lesson"></select>
+            </div>
+          </div>
+          <div class="preview-chars" id="hanzi-preview">載入課本生字中...</div>
+        </div>
+
+        <!-- 注音選項 -->
+        <div id="cfg-zhuyin" style="display:none;">
+          <div class="select-row">
+            <div class="field">
+              <label>注音範圍（含教育部標準真人發音）</label>
+              <select id="sel-zhuyin-group">
+                <option value="all">全部 37 個注音符號</option>
+                <option value="initials">聲母（ㄅ～ㄙ，21 個）</option>
+                <option value="finals">韻母＋介音（ㄚ～ㄩ，16 個）</option>
+              </select>
+            </div>
+          </div>
+          <div class="preview-chars">系統會播放教育部標準真人注音發音，並顯示生活詞語與 Emoji 提示（例：👨 爸爸 → 射擊 ㄅ）！</div>
+        </div>
+
+        <!-- 英文單字選項 -->
+        <div id="cfg-english" style="display:none;">
+          <div class="select-row">
+            <div class="field">
+              <label>英文單字範圍</label>
+              <select id="sel-eng-group">
+                <option value="all">全部 A～Z（140+ 單字）</option>
+                <option value="am">前半 A～M 單字</option>
+                <option value="nz">後半 N～Z 單字</option>
+              </select>
+            </div>
+          </div>
+          <div class="preview-chars">系統會唸出英文單字並顯示中文與 Emoji（例：🍎 蘋果），瞄準頭頂有「Apple」的目標開火！</div>
+        </div>
+
+        <!-- 自訂考字選項 -->
+        <div id="cfg-custom" style="display:none;">
+          <div class="field">
+            <label>輸入本週要練的生字（直接連續輸入即可，至少 4 個字）</label>
+            <input type="text" id="input-custom" value="拍手一起玩大小中人早安快樂學習" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 張戰場地圖 -->
+      <div class="map-row" id="map-row">
+        <button type="button" class="map-btn selected" data-map="outpost">🏜️ 荒廢軍事前哨</button>
+        <button type="button" class="map-btn" data-map="city">🌃 午夜霓虹街區</button>
+        <button type="button" class="map-btn" data-map="lab">🧪 生化科技實驗室</button>
+      </div>
+
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;">
+        <strong>電腦：</strong>WASD 移動、滑鼠左鍵射擊、右鍵開鏡、1~4 切槍、R 換彈、H 重聽發音、Space 跳躍、P 暫停 ｜ <strong>平板：</strong>左側搖桿移動、右側轉向開火
+      </p>
+      <button type="button" class="primary-btn" id="btn-start">部署特戰隊・開始認字作戰！</button>
+    </div>
+  </div>
+
+  <!-- 暫停畫面 -->
+  <div class="overlay-screen" id="pause-screen" style="display:none;">
+    <div class="modal-box" style="max-width:440px;">
+      <h1 style="font-size:26px;color:#38bdf8;">作戰暫停</h1>
+      <div class="setting-row">
+        <span>瞄準靈敏度：<strong id="sens-val">1.0x</strong></span>
+        <input type="range" id="sens-slider" min="0.4" max="2.2" step="0.1" value="1.0" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary-btn" id="btn-resume">繼續作戰</button>
+        <button type="button" class="secondary-btn" id="btn-back-menu">回選單換課次</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算與錯題回顧畫面 -->
+  <div class="overlay-screen" id="gameover-screen" style="display:none;">
+    <div class="modal-box" style="max-width:560px;">
+      <h1 style="color:#f87171;">作戰結算與錯題回顧</h1>
+      <p id="final-stats" class="subtitle"></p>
+      <div id="wrong-review-wrap" style="display:none;">
+        <div style="font-size:13px;font-weight:800;color:#fca5a5;margin-bottom:6px;">本局答錯的字詞（點擊可重聽發音）：</div>
+        <div class="wrong-list" id="wrong-list"></div>
+      </div>
+      <div id="all-correct-msg" style="display:none;color:#4ade80;font-weight:800;font-size:15px;margin:12px 0;">
+        🎉 太厲害了！本局完全沒有答錯！
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary-btn" id="btn-restart">再戰一場</button>
+        <button type="button" class="secondary-btn" id="btn-over-menu">切換課次／模式</button>
+        <a class="secondary-btn" href="../hanzi/">去字帖小教室描寫</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 共用快樂學習小教室資料庫與 Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="../zhuyin/vocab-db.js"></script>
+  <script src="../english/vocab-db.js"></script>
+  <script>
+    // =========================================================================
+    // 1. 題庫與語音朗讀引擎（連動 ../data/*.json、ZhuyinDB、EnglishDB）
+    // =========================================================================
+    const STATS_KEY = 'shooter_practice_stats_v1';
+    function loadStats() {
+      try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{"correct":0,"bestCombo":0}'); }
+      catch (e) { return { correct: 0, bestCombo: 0 }; }
+    }
+    function saveStats(addCorrect, combo) {
+      const s = loadStats();
+      s.correct = (s.correct || 0) + addCorrect;
+      s.bestCombo = Math.max(s.bestCombo || 0, combo);
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
+      document.getElementById('total-mastered-text').textContent = `累計答對：${s.correct} 題`;
+    }
+    document.getElementById('total-mastered-text').textContent = `累計答對：${loadStats().correct || 0} 題`;
+
+    let selectedMode = 'hanzi';
+    let selectedMapKey = 'outpost';
+    let hanziDataCache = {};
+    let currentHanziLessons = [];
+    let activeDeck = []; // [{ label, promptText, subText, speakText, speakLang, audioUrl }]
+    let currentTarget = null;
+    let wrongMap = new Map();
+
+    const selPub = document.getElementById('sel-pub');
+    const selGrade = document.getElementById('sel-grade');
+    const selSem = document.getElementById('sel-sem');
+    const selLesson = document.getElementById('sel-lesson');
+    const hanziPreview = document.getElementById('hanzi-preview');
+
+    async function loadHanziMenu() {
+      const key = `${selPub.value}-${selGrade.value}`;
+      let json = hanziDataCache[key];
+      if (!json) {
+        try {
+          const res = await fetch(`../data/${key}.json`);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          json = await res.json();
+          hanziDataCache[key] = json;
+        } catch (e) {
+          // 離線或本機 file:// 備援題庫
+          json = {
+            publisherName: '預設',
+            grade: 1,
+            semesters: {
+              '1': [{ lesson: 1, title: '第一課 拍拍手', chars: '拍手一起玩大小中人早安快樂' }],
+              '2': [{ lesson: 1, title: '第一課 春天來了', chars: '春天來到花開風吹暖種子發芽' }]
+            }
+          };
+        }
+      }
+      const lessons = (json.semesters && json.semesters[selSem.value]) || [];
+      currentHanziLessons = lessons;
+      selLesson.innerHTML = `<option value="all">整學期總複習（全部課次）</option>` +
+        lessons.map((l, idx) => `<option value="${idx}">${l.title}</option>`).join('');
+      updateHanziPreview();
+    }
+
+    function updateHanziPreview() {
+      const val = selLesson.value;
+      let chars = '';
+      if (val === 'all') {
+        chars = currentHanziLessons.map(l => l.chars).join('');
+      } else {
+        const l = currentHanziLessons[parseInt(val, 10)];
+        chars = l ? l.chars : '';
+      }
+      const unique = [...new Set(chars.replace(/\s+/g, '').split(''))];
+      hanziPreview.textContent = `本範圍共 ${unique.length} 個生字：${unique.slice(0, 36).join('、')}${unique.length > 36 ? '…' : ''}`;
+    }
+
+    selPub.addEventListener('change', loadHanziMenu);
+    selGrade.addEventListener('change', loadHanziMenu);
+    selSem.addEventListener('change', loadHanziMenu);
+    selLesson.addEventListener('change', updateHanziPreview);
+    loadHanziMenu();
+
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        selectedMode = tab.dataset.mode;
+        ['hanzi', 'zhuyin', 'english', 'custom'].forEach(m => {
+          document.getElementById(`cfg-${m}`).style.display = (m === selectedMode) ? 'block' : 'none';
+        });
+      });
+    });
+
+    function buildActiveDeck() {
+      activeDeck = [];
+      if (selectedMode === 'hanzi') {
+        const val = selLesson.value;
+        const list = val === 'all' ? currentHanziLessons : [currentHanziLessons[parseInt(val, 10)]].filter(Boolean);
+        const seen = new Set();
+        list.forEach(l => {
+          for (const ch of (l.chars || '').replace(/\s+/g, '')) {
+            if (!seen.has(ch)) {
+              seen.add(ch);
+              activeDeck.push({
+                label: ch,
+                promptText: '🎧 聽聲音找生字',
+                subText: `來源：${l.title}（按 H 重聽）`,
+                speakText: ch,
+                speakLang: 'zh-TW',
+                audioUrl: null
+              });
+            }
+          }
+        });
+      } else if (selectedMode === 'zhuyin' && window.ZhuyinDB) {
+        const grp = document.getElementById('sel-zhuyin-group').value;
+        const allSyms = Object.keys(window.ZhuyinDB.ZHUYIN_VOCAB_DB);
+        const syms = grp === 'initials' ? allSyms.slice(0, 21) : (grp === 'finals' ? allSyms.slice(21) : allSyms);
+        syms.forEach(sym => {
+          const words = window.ZhuyinDB.ZHUYIN_VOCAB_DB[sym] || [];
+          const pick = words[Math.floor(Math.random() * words.length)] || { word: sym, reading: sym, emoji: '✏️' };
+          const rawUrl = window.ZhuyinDB.MOE_AUDIO_MAP[sym];
+          const audioUrl = rawUrl ? rawUrl.replace('./audio/', '../zhuyin/audio/') : null;
+          activeDeck.push({
+            label: sym,
+            promptText: `${pick.emoji} ${pick.word}`,
+            subText: `找開頭注音（${pick.reading}）`,
+            speakText: pick.word,
+            speakLang: 'zh-TW',
+            audioUrl
+          });
+        });
+      } else if (selectedMode === 'english' && window.EnglishDB) {
+        const grp = document.getElementById('sel-eng-group').value;
+        const letters = window.EnglishDB.ENGLISH_LETTERS.filter(l => grp === 'all' || l.half === grp);
+        letters.forEach(item => {
+          const words = window.EnglishDB.ENGLISH_VOCAB_DB[item.letter] || [];
+          words.forEach(w => {
+            activeDeck.push({
+              label: w.word,
+              promptText: `${w.emoji} ${w.zh}`,
+              subText: `聽英文發音，射擊正確單字！`,
+              speakText: w.word,
+              speakLang: 'en-US',
+              audioUrl: null
+            });
+          });
+        });
+      } else {
+        const raw = (document.getElementById('input-custom').value || '').replace(/\s+/g, '');
+        const unique = [...new Set(raw.split(''))];
+        (unique.length >= 4 ? unique : ['大', '小', '中', '人', '天', '地']).forEach(ch => {
+          activeDeck.push({
+            label: ch,
+            promptText: '🎧 聽聲音找自訂生字',
+            subText: '本週聽寫特訓（按 H 重聽）',
+            speakText: ch,
+            speakLang: 'zh-TW',
+            audioUrl: null
+          });
+        });
+      }
+      if (activeDeck.length < 4) {
+        ['大', '小', '中', '人'].forEach(ch => activeDeck.push({
+          label: ch, promptText: '🎧 聽聲音找生字', subText: '基礎字庫', speakText: ch, speakLang: 'zh-TW', audioUrl: null
+        }));
+      }
+    }
+
+    let currentAudioEl = null;
+    function speakItem(item) {
+      if (!item) return;
+      if (item.audioUrl) {
+        try {
+          if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl.currentTime = 0; }
+          currentAudioEl = new Audio(item.audioUrl);
+          currentAudioEl.play().catch(() => speakTTS(item.speakText, item.speakLang));
+          return;
+        } catch (e) {}
+      }
+      speakTTS(item.speakText, item.speakLang);
+    }
+
+    function speakTTS(text, lang = 'zh-TW') {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = lang === 'en-US' ? 0.9 : 0.85;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. Three.js 3D 場景、武器與程序化紋理
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 180);
+    camera.rotation.order = 'YXZ';
+    scene.add(camera);
+
+    const ambientLight = new THREE.AmbientLight(0x94a3b8, 1.05);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    dirLight.position.set(25, 45, 20);
+    scene.add(ambientLight, dirLight);
+
+    // 4 把獨立造型第一人稱武器
+    const gunRoot = new THREE.Group();
+    gunRoot.position.set(0.28, -0.26, -0.45);
+    camera.add(gunRoot);
+    const weaponModels = [];
+    const muzzleMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.08, 0),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+    );
+    muzzleMesh.visible = false;
+    gunRoot.add(muzzleMesh);
+
+    (function buildWeapons() {
+      const dark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 });
+      const silver = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.85 });
+      const blue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.6 });
+      const wood = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.75 });
+
+      const m4 = new THREE.Group();
+      m4.add(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.12, 0.52), dark));
+      const b0 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.44, 8), silver);
+      b0.rotation.x = Math.PI / 2; b0.position.set(0, 0.02, -0.42);
+      m4.add(b0); m4.userData.mz = -0.66;
+
+      const sg = new THREE.Group();
+      sg.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.44), dark));
+      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.52, 8), silver);
+      b1.rotation.x = Math.PI / 2; b1.position.set(0, 0.03, -0.42);
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.24), wood);
+      p1.position.set(0, -0.02, -0.34);
+      sg.add(b1, p1); sg.userData.mz = -0.7;
+
+      const smg = new THREE.Group();
+      smg.add(new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.11, 0.36), dark));
+      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.26, 8), silver);
+      b2.rotation.x = Math.PI / 2; b2.position.set(0, 0.015, -0.28);
+      smg.add(b2); smg.userData.mz = -0.44;
+
+      const snp = new THREE.Group();
+      snp.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.13, 0.58), blue));
+      const b3 = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.72, 8), silver);
+      b3.rotation.x = Math.PI / 2; b3.position.set(0, 0.025, -0.58);
+      const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.34, 10), dark);
+      sc.rotation.x = Math.PI / 2; sc.position.set(0, 0.11, -0.06);
+      snp.add(b3, sc); snp.userData.mz = -0.96;
+
+      [m4, sg, smg, snp].forEach(m => { m.visible = false; gunRoot.add(m); weaponModels.push(m); });
+    })();
+
+    const ARENA_SIZE = 44;
+    const mapGroup = new THREE.Group();
+    scene.add(mapGroup);
+    let obstacles = [];
+    let mapMeshes = [];
+
+    const mapConfigs = {
+      outpost: { bg: 0x1c1917, fog: 0x1c1917, floor: '#332c27', wall: 0x292524, crates: [[-12,1.4,-12,3.6,2.8,3.6,0x57534e],[13,1.4,-10,4.8,2.8,2.6,0x3f6212],[-13,1.4,13,2.8,2.8,4.8,0x44403c],[12,1.4,12,3.6,2.8,3.6,0x7c2d12]] },
+      city:    { bg: 0x0f172a, fog: 0x0f172a, floor: '#1e293b', wall: 0x020617, crates: [[-14,3.2,-14,5.0,6.4,5.0,0x334155],[15,3.5,-14,5.4,7.0,4.8,0x334155],[-14,3.2,14,4.8,6.4,5.4,0x334155],[14,3.0,14,5.0,6.0,5.0,0x334155]] },
+      lab:     { bg: 0x082f49, fog: 0x082f49, floor: '#155e75', wall: 0x083344, crates: [[-10,2.1,-10,2.6,4.2,2.6,0x0284c7],[10,2.1,-10,2.6,4.2,2.6,0x0284c7],[-10,2.1,10,2.6,4.2,2.6,0x0284c7],[10,2.1,10,2.6,4.2,2.6,0x0284c7]] }
+    };
+
+    function buildMap(key) {
+      while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
+      obstacles = []; mapMeshes = [];
+      const cfg = mapConfigs[key];
+      scene.background = new THREE.Color(cfg.bg);
+      scene.fog = new THREE.FogExp2(cfg.fog, 0.013);
+
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = cfg.floor; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 252, 252);
+      const floorTex = new THREE.CanvasTexture(c);
+      floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(22, 22);
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_SIZE * 2, ARENA_SIZE * 2), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85 }));
+      floor.rotation.x = -Math.PI / 2;
+      mapGroup.add(floor); mapMeshes.push(floor);
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: cfg.wall, roughness: 0.85 });
+      [[0,3,-ARENA_SIZE,ARENA_SIZE*2,6,1],[0,3,ARENA_SIZE,ARENA_SIZE*2,6,1],[-ARENA_SIZE,3,0,1,6,ARENA_SIZE*2],[ARENA_SIZE,3,0,1,6,ARENA_SIZE*2]].forEach(([x,y,z,w,h,d]) => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+        wall.position.set(x, y, z);
+        mapGroup.add(wall); mapMeshes.push(wall);
+      });
+
+      cfg.crates.forEach(([x,y,z,w,h,d,col]) => {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: col, roughness: 0.72 }));
+        box.position.set(x, y, z);
+        mapGroup.add(box); mapMeshes.push(box);
+        obstacles.push({ x, z, w, d, minX: x - w/2 - 0.65, maxX: x + w/2 + 0.65, minZ: z - d/2 - 0.65, maxZ: z + d/2 + 0.65 });
+      });
+    }
+    buildMap('outpost');
+
+    document.querySelectorAll('.map-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMapKey = btn.dataset.map;
+        buildMap(selectedMapKey);
+      });
+    });
+
+    // =========================================================================
+    // 3. 音效與 3D 大字牌喪屍生成
+    // =========================================================================
+    let audioCtx = null;
+    function playBeep(kind) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        if (kind === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          g.gain.setValueAtTime(0.2, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (kind === 'wrong') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.22);
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(kind === 'sniper' ? 310 : 185, now);
+          osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+          g.gain.setValueAtTime(0.15, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.11);
+        }
+      } catch (e) {}
+    }
+
+    function createWordSign(text) {
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = 140;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(10, 10, 300, 120, 22);
+      else ctx.rect(10, 10, 300, 120);
+      ctx.fill(); ctx.stroke();
+
+      const fontSize = text.length <= 2 ? 78 : (text.length <= 5 ? 56 : 42);
+      ctx.font = `900 ${fontSize}px "Noto Sans TC", sans-serif`;
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 160, 74);
+
+      const tex = new THREE.CanvasTexture(c);
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sprite.scale.set(2.4, 1.05, 1);
+      return sprite;
+    }
+
+    const weaponDefs = [
+      { name: 'M4A1 突擊步槍', fireRate: 0.14, magSize: 30, spread: 0.012, pellets: 1, reloadTime: 1.0, zoomFov: 52, color: 0xfef08a },
+      { name: 'M870 戰術散彈槍', fireRate: 0.55, magSize: 8, spread: 0.055, pellets: 5, reloadTime: 1.2, zoomFov: 60, color: 0xfb923c },
+      { name: 'MP5 疾速衝鋒槍', fireRate: 0.085, magSize: 40, spread: 0.02, pellets: 1, reloadTime: 0.9, zoomFov: 56, color: 0x38bdf8 },
+      { name: '巴雷特重型狙擊槍', fireRate: 0.72, magSize: 6, spread: 0.001, pellets: 1, reloadTime: 1.3, zoomFov: 28, color: 0xe0f2fe }
+    ];
+    let weapons = [];
+
+    const state = {
+      running: false, paused: false,
+      hp: 100, maxHp: 100,
+      correctCount: 0, wrongCount: 0,
+      combo: 0, maxCombo: 0, feverTimer: 0,
+      currentWeapon: 0, reloading: false, reloadTimer: 0,
+      zoomed: false, lastShot: -10,
+      yaw: 0, pitch: 0,
+      playerPos: new THREE.Vector3(0, 1.7, 0),
+      playerVelY: 0, onGround: true,
+      moveInput: { x: 0, y: 0 },
+      isFiring: false, sensitivity: 1.0,
+      zombies: [], particles: [], tracers: []
+    };
+
+    const hud = document.getElementById('hud');
+    const startScreen = document.getElementById('start-screen');
+    const pauseScreen = document.getElementById('pause-screen');
+    const gameoverScreen = document.getElementById('gameover-screen');
+    const radarCanvas = document.getElementById('radar-canvas');
+    const radarCtx = radarCanvas.getContext('2d');
+
+    function checkCollision(pos) {
+      if (Math.abs(pos.x) > ARENA_SIZE - 1.5 || Math.abs(pos.z) > ARENA_SIZE - 1.5) return true;
+      for (const b of obstacles) {
+        if (pos.x > b.minX && pos.x < b.maxX && pos.z > b.minZ && pos.z < b.maxZ) return true;
+      }
+      return false;
+    }
+
+    function findSafePos(minR = 14, maxR = 28) {
+      for (let i = 0; i < 30; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const d = minR + Math.random() * (maxR - minR);
+        const pt = new THREE.Vector3(state.playerPos.x + Math.cos(ang) * d, 0, state.playerPos.z + Math.sin(ang) * d);
+        if (!checkCollision(pt)) return pt;
+      }
+      return new THREE.Vector3(0, 0, -18);
+    }
+
+    function clearZombies() {
+      state.zombies.forEach(z => scene.remove(z.mesh));
+      state.zombies = [];
+    }
+
+    function spawnWordZombie(item, isCorrect) {
+      const group = new THREE.Group();
+      const skinColor = 0x3f6212;
+      const clothColor = 0x334155;
+      const clothMat = new THREE.MeshStandardMaterial({ color: clothColor, roughness: 0.8 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.7 });
+
+      const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.24), clothMat); lLeg.position.set(-0.17, 0.36, 0);
+      const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.24), clothMat); rLeg.position.set(0.17, 0.36, 0);
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.88, 0.4), clothMat); torso.position.y = 1.15;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), skinMat); head.position.y = 1.85;
+      const sign = createWordSign(item.label);
+      sign.position.set(0, 2.75, 0);
+
+      group.add(lLeg, rLeg, torso, head, sign);
+      const pt = findSafePos(13, 27);
+      group.position.set(pt.x, 0, pt.z);
+      scene.add(group);
+
+      state.zombies.push({
+        mesh: group, head, torso, sign, lLeg, rLeg,
+        item, isCorrect,
+        speed: 1.9 + Math.min(state.correctCount * 0.05, 1.4),
+        attackCooldown: 0,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function nextQuestion() {
+      clearZombies();
+      const pool = [...activeDeck].sort(() => Math.random() - 0.5);
+      currentTarget = pool[0];
+      const distractors = pool.filter(x => x.label !== currentTarget.label).slice(0, 4);
+
+      // 生成 1 隻正確目標 + 4 隻干擾目標（字牌都超清楚）
+      spawnWordZombie(currentTarget, true);
+      distractors.forEach(d => spawnWordZombie(d, false));
+
+      document.getElementById('quest-prompt').textContent = currentTarget.promptText;
+      document.getElementById('quest-sub').textContent = currentTarget.subText;
+      speakItem(currentTarget);
+      updateHUD();
+    }
+
+    function showToast(msg, bg = 'rgba(16, 185, 129, 0.94)') {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.style.background = bg; el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1600);
+    }
+
+    const pGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+    function spawnParticles(pos, hex, count = 10) {
+      const mat = new THREE.MeshBasicMaterial({ color: hex });
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(pGeo, mat);
+        m.position.copy(pos);
+        scene.add(m);
+        state.particles.push({
+          mesh: m,
+          vel: new THREE.Vector3((Math.random()-0.5)*8, Math.random()*5+2, (Math.random()-0.5)*8),
+          life: 0.45
+        });
+      }
+    }
+
+    function spawnTracer(a, b, hex) {
+      const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
+      const mat = new THREE.LineBasicMaterial({ color: hex });
+      const line = new THREE.Line(geo, mat);
+      scene.add(line);
+      state.tracers.push({ line, life: 0.08 });
+    }
+
+    function updateHUD() {
+      document.getElementById('hp-text').textContent = `${Math.max(0, Math.ceil(state.hp))} / ${state.maxHp}`;
+      document.getElementById('hp-fill').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
+      document.getElementById('score-text').textContent = `答對：${state.correctCount} 題`;
+      document.getElementById('combo-text').textContent = state.feverTimer > 0 ? `🔥 狂熱中 (${Math.ceil(state.feverTimer)}s)` : `連擊 ×${state.combo}`;
+      document.getElementById('quest-panel').classList.toggle('fever', state.feverTimer > 0);
+      const w = weapons[state.currentWeapon];
+      if (w) {
+        document.getElementById('weapon-name').textContent = w.name;
+        document.getElementById('ammo-text').textContent = `${w.mag} / ∞`;
+        document.getElementById('reload-hint').textContent = state.reloading ? '裝填中...' : '';
+      }
+    }
+
+    function selectWeapon(idx) {
+      if (state.reloading || idx < 0 || idx >= weapons.length) return;
+      state.currentWeapon = idx;
+      weaponModels.forEach((m, i) => { m.visible = (i === idx); });
+      muzzleMesh.position.set(0, 0.03, weaponModels[idx].userData.mz);
+      if (state.zoomed) toggleZoom(false);
+      document.querySelectorAll('.w-slot').forEach((el, i) => el.classList.toggle('active', i === idx));
+      updateHUD();
+    }
+    document.querySelectorAll('.w-slot').forEach(s => s.addEventListener('click', e => { e.stopPropagation(); selectWeapon(parseInt(s.dataset.idx, 10)); }));
+
+    function toggleZoom(force) {
+      state.zoomed = typeof force === 'boolean' ? force : !state.zoomed;
+      camera.fov = state.zoomed ? weapons[state.currentWeapon].zoomFov : 72;
+      camera.updateProjectionMatrix();
+      document.getElementById('btn-zoom').classList.toggle('toggled', state.zoomed);
+      const isSniper = state.zoomed && state.currentWeapon === 3;
+      document.getElementById('sniper-scope').style.display = isSniper ? 'block' : 'none';
+      gunRoot.visible = !isSniper;
+      document.getElementById('crosshair').style.display = isSniper ? 'none' : 'block';
+    }
+
+    function reloadWeapon() {
+      const w = weapons[state.currentWeapon];
+      if (state.reloading || w.mag === w.magSize) return;
+      if (state.zoomed) toggleZoom(false);
+      state.reloading = true;
+      state.reloadTimer = w.reloadTime;
+      updateHUD();
+    }
+
+    const raycaster = new THREE.Raycaster();
+    function tryFire(now) {
+      if (!state.running || state.paused || state.reloading) return;
+      const w = weapons[state.currentWeapon];
+      const rate = state.feverTimer > 0 ? w.fireRate * 0.55 : w.fireRate;
+      if (now - state.lastShot < rate) return;
+      if (w.mag <= 0) { reloadWeapon(); return; }
+
+      state.lastShot = now;
+      if (state.feverTimer <= 0) w.mag--;
+      updateHUD();
+      playBeep(state.currentWeapon === 3 ? 'sniper' : 'shoot');
+
+      muzzleMesh.visible = true;
+      gunRoot.position.z = -0.34;
+      gunRoot.rotation.x = 0.08;
+      clearTimeout(muzzleMesh._t);
+      muzzleMesh._t = setTimeout(() => { muzzleMesh.visible = false; }, 55);
+
+      camera.updateMatrixWorld(true);
+      const muzzleOrigin = new THREE.Vector3();
+      muzzleMesh.getWorldPosition(muzzleOrigin);
+
+      const targets = [...mapMeshes];
+      state.zombies.forEach((z, idx) => {
+        z.head.userData = { zIdx: idx };
+        z.torso.userData = { zIdx: idx };
+        z.sign.userData = { zIdx: idx };
+        targets.push(z.head, z.torso, z.sign);
+      });
+
+      let hitZombie = null;
+      let hitPoint = null;
+      for (let p = 0; p < w.pellets; p++) {
+        const sx = (Math.random() - 0.5) * w.spread * (state.zoomed ? 0.35 : 1);
+        const sy = (Math.random() - 0.5) * w.spread * (state.zoomed ? 0.35 : 1);
+        raycaster.setFromCamera(new THREE.Vector2(sx, sy), camera);
+        const hits = raycaster.intersectObjects(targets, false);
+        let endPt = raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 55);
+        if (hits.length > 0) {
+          endPt = hits[0].point;
+          if (hits[0].object.userData && hits[0].object.userData.zIdx !== undefined) {
+            hitZombie = state.zombies[hits[0].object.userData.zIdx];
+            hitPoint = hits[0].point;
+          }
+        }
+        const tracerColor = state.feverTimer > 0 ? (Math.random() * 0xffffff | 0) : w.color;
+        spawnTracer(muzzleOrigin, endPt, tracerColor);
+      }
+
+      if (hitZombie) {
+        const hm = document.getElementById('hit-marker');
+        if (hitZombie.isCorrect) {
+          hm.classList.remove('wrong'); hm.style.opacity = '1';
+          clearTimeout(hm._t); hm._t = setTimeout(() => { hm.style.opacity = '0'; }, 140);
+          playBeep('correct');
+          spawnParticles(hitPoint, 0xfacc15, 18);
+
+          state.correctCount++;
+          state.combo++;
+          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          state.hp = Math.min(state.maxHp, state.hp + 6);
+          w.mag = w.magSize; // 答對立刻自動補滿彈匣！
+
+          if (state.combo > 0 && state.combo % 5 === 0) {
+            state.feverTimer = 8.0;
+            showToast(`🔥 連對 ${state.combo} 題！啟動 8 秒無限子彈狂熱模式！`, 'rgba(217, 119, 6, 0.95)');
+          } else {
+            showToast(`✅ 答對「${hitZombie.item.label}」！連擊 ×${state.combo}（自動補彈）`);
+          }
+          nextQuestion();
+        } else {
+          hm.classList.add('wrong'); hm.style.opacity = '1';
+          clearTimeout(hm._t); hm._t = setTimeout(() => { hm.style.opacity = '0'; }, 140);
+          playBeep('wrong');
+          spawnParticles(hitPoint, 0xef4444, 8);
+          state.wrongCount++;
+          state.combo = 0;
+          hitZombie.speed += 0.45;
+          if (currentTarget) wrongMap.set(currentTarget.label, currentTarget);
+          showToast(`❌ 射錯了！那是「${hitZombie.item.label}」，再聽一次！`, 'rgba(220, 38, 38, 0.94)');
+          speakItem(currentTarget);
+          updateHUD();
+        }
+      }
+
+      if (w.mag === 0) reloadWeapon();
+    }
+
+    function drawRadar() {
+      const W = radarCanvas.width, H = radarCanvas.height, cx = W/2, cy = H/2, r = W/2 - 4, sc = r / 34;
+      radarCtx.clearRect(0, 0, W, H);
+      radarCtx.save();
+      radarCtx.beginPath(); radarCtx.arc(cx, cy, r, 0, Math.PI * 2); radarCtx.clip();
+      radarCtx.fillStyle = 'rgba(15, 23, 42, 0.85)'; radarCtx.fillRect(0, 0, W, H);
+      const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+      const toR = (wx, wz) => [cx + ((wx - state.playerPos.x) * cosY - (wz - state.playerPos.z) * sinY) * sc, cy + ((wx - state.playerPos.x) * sinY + (wz - state.playerPos.z) * cosY) * sc];
+
+      radarCtx.fillStyle = '#f87171';
+      state.zombies.forEach(z => {
+        const [px, py] = toR(z.mesh.position.x, z.mesh.position.z);
+        radarCtx.beginPath(); radarCtx.arc(px, py, 3.2, 0, Math.PI * 2); radarCtx.fill();
+      });
+      radarCtx.fillStyle = '#ffffff';
+      radarCtx.beginPath(); radarCtx.moveTo(cx, cy - 5); radarCtx.lineTo(cx - 4, cy + 4); radarCtx.lineTo(cx + 4, cy + 4); radarCtx.closePath(); radarCtx.fill();
+      radarCtx.restore();
+    }
+
+    // =========================================================================
+    // 4. 控制綁定（含已修復的電腦滑鼠 Pointer Lock 與平板觸控）
+    // =========================================================================
+    const touchZones = document.getElementById('touch-zones');
+    const joystickBase = document.getElementById('joystick-base');
+    const joystickStick = document.getElementById('joystick-stick');
+    const btnFire = document.getElementById('btn-fire');
+    let leftTouchId = null, joyOrigin = { x: 0, y: 0 }, rightTouchId = null, lastLook = { x: 0, y: 0 };
+    let fireTouchId = null, lastFireLook = { x: 0, y: 0 }, isMouseDragging = false, lastMouse = { x: 0, y: 0 };
+
+    touchZones.addEventListener('touchstart', e => {
+      if (!state.running || state.paused) return;
+      for (const t of e.changedTouches) {
+        if (t.clientX < window.innerWidth * 0.45 && leftTouchId === null) {
+          leftTouchId = t.identifier; joyOrigin = { x: t.clientX, y: t.clientY };
+          joystickBase.style.left = `${t.clientX}px`; joystickBase.style.top = `${t.clientY}px`;
+          joystickBase.style.display = 'block';
+        } else if (t.clientX >= window.innerWidth * 0.45 && rightTouchId === null) {
+          rightTouchId = t.identifier; lastLook = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: false });
+    touchZones.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const sens = (state.zoomed ? 0.0022 : 0.0046) * state.sensitivity;
+      for (const t of e.changedTouches) {
+        if (t.identifier === leftTouchId) {
+          const dx = t.clientX - joyOrigin.x, dy = t.clientY - joyOrigin.y, maxR = 45;
+          const d = Math.min(Math.hypot(dx, dy), maxR), ang = Math.atan2(dy, dx);
+          const sx = Math.cos(ang) * d, sy = Math.sin(ang) * d;
+          joystickStick.style.transform = `translate(calc(-50% + ${sx}px), calc(-50% + ${sy}px))`;
+          state.moveInput.x = sx / maxR; state.moveInput.y = sy / maxR;
+        } else if (t.identifier === rightTouchId) {
+          state.yaw -= (t.clientX - lastLook.x) * sens;
+          state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - (t.clientY - lastLook.y) * sens * 0.9));
+          lastLook = { x: t.clientX, y: t.clientY };
+        }
+      }
+    }, { passive: false });
+    const endT = e => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === leftTouchId) { leftTouchId = null; joystickBase.style.display = 'none'; state.moveInput = { x: 0, y: 0 }; }
+        else if (t.identifier === rightTouchId) rightTouchId = null;
+      }
+    };
+    touchZones.addEventListener('touchend', endT); touchZones.addEventListener('touchcancel', endT);
+
+    btnFire.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); const t = e.changedTouches[0]; fireTouchId = t.identifier; lastFireLook = { x: t.clientX, y: t.clientY }; state.isFiring = true; tryFire(performance.now()/1000); }, { passive: false });
+    btnFire.addEventListener('touchmove', e => { e.preventDefault(); e.stopPropagation(); const sens = 0.004 * state.sensitivity; for (const t of e.changedTouches) if (t.identifier === fireTouchId) { state.yaw -= (t.clientX - lastFireLook.x) * sens; state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - (t.clientY - lastFireLook.y) * sens * 0.9)); lastFireLook = { x: t.clientX, y: t.clientY }; } }, { passive: false });
+    btnFire.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); fireTouchId = null; state.isFiring = false; }, { passive: false });
+
+    document.getElementById('btn-speak').addEventListener('click', e => { e.stopPropagation(); speakItem(currentTarget); });
+    document.getElementById('btn-touch-speak').addEventListener('click', e => { e.stopPropagation(); speakItem(currentTarget); });
+    document.getElementById('btn-zoom').addEventListener('click', e => { e.stopPropagation(); toggleZoom(); });
+    document.getElementById('btn-reload').addEventListener('click', e => { e.stopPropagation(); reloadWeapon(); });
+
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'KeyP' || (e.code === 'Escape' && document.pointerLockElement !== canvas)) {
+        if (state.running) togglePause();
+      }
+      if (!state.running || state.paused) return;
+      if (e.code === 'KeyH') speakItem(currentTarget);
+      if (e.code === 'KeyR') reloadWeapon();
+      if (e.code === 'Space') { e.preventDefault(); if (state.onGround) { state.playerVelY = 6.6; state.onGround = false; } }
+      if (e.code === 'Digit1') selectWeapon(0);
+      if (e.code === 'Digit2') selectWeapon(1);
+      if (e.code === 'Digit3') selectWeapon(2);
+      if (e.code === 'Digit4') selectWeapon(3);
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+    window.addEventListener('mousedown', e => {
+      if (!state.running || state.paused) return;
+      const isLocked = (document.pointerLockElement === canvas);
+      if (!isLocked && e.target !== touchZones && e.target !== canvas) return;
+      if (e.button === 0) {
+        if (canvas.requestPointerLock && !isLocked) { try { canvas.requestPointerLock(); } catch (err) {} }
+        state.isFiring = true;
+        isMouseDragging = !isLocked;
+        lastMouse = { x: e.clientX, y: e.clientY };
+        tryFire(performance.now() / 1000);
+      } else if (e.button === 2) {
+        toggleZoom();
+      }
+    });
+    window.addEventListener('mouseup', () => { state.isFiring = false; isMouseDragging = false; });
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement !== canvas) { state.isFiring = false; isMouseDragging = false; }
+    });
+    window.addEventListener('mousemove', e => {
+      if (!state.running || state.paused) return;
+      const sens = (state.zoomed ? 0.0014 : 0.0024) * state.sensitivity;
+      if (document.pointerLockElement === canvas) {
+        state.yaw -= e.movementX * sens;
+        state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - e.movementY * sens));
+      } else if (isMouseDragging) {
+        state.yaw -= (e.clientX - lastMouse.x) * sens * 1.4;
+        state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - (e.clientY - lastMouse.y) * sens * 1.4));
+        lastMouse = { x: e.clientX, y: e.clientY };
+      }
+    });
+    window.addEventListener('contextmenu', e => e.preventDefault());
+
+    function togglePause(force) {
+      if (!state.running) return;
+      state.paused = typeof force === 'boolean' ? force : !state.paused;
+      state.isFiring = false;
+      pauseScreen.style.display = state.paused ? 'flex' : 'none';
+      if (state.paused && document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
+    }
+    document.getElementById('btn-pause').addEventListener('click', e => { e.stopPropagation(); togglePause(true); });
+    document.getElementById('btn-resume').addEventListener('click', () => togglePause(false));
+    document.getElementById('btn-back-menu').addEventListener('click', () => {
+      state.running = false; state.paused = false;
+      pauseScreen.style.display = 'none'; hud.style.display = 'none'; startScreen.style.display = 'flex';
+    });
+    document.getElementById('btn-over-menu').addEventListener('click', () => {
+      gameoverScreen.style.display = 'none'; startScreen.style.display = 'flex';
+    });
+    document.getElementById('sens-slider').addEventListener('input', e => {
+      state.sensitivity = parseFloat(e.target.value);
+      document.getElementById('sens-val').textContent = `${state.sensitivity.toFixed(1)}x`;
+    });
+
+    function startGame() {
+      buildActiveDeck();
+      wrongMap.clear();
+      clearZombies();
+      state.particles.forEach(p => scene.remove(p.mesh)); state.particles = [];
+      state.tracers.forEach(t => { scene.remove(t.line); t.line.geometry.dispose(); t.line.material.dispose(); }); state.tracers = [];
+
+      weapons = weaponDefs.map(w => ({ ...w, mag: w.magSize }));
+      state.hp = 100; state.correctCount = 0; state.wrongCount = 0;
+      state.combo = 0; state.maxCombo = 0; state.feverTimer = 0;
+      state.reloading = false; state.paused = false; state.isFiring = false;
+      state.yaw = 0; state.pitch = 0; state.playerPos.set(0, 1.7, 0);
+      state.playerVelY = 0; state.onGround = true;
+
+      buildMap(selectedMapKey);
+      selectWeapon(0);
+      startScreen.style.display = 'none';
+      gameoverScreen.style.display = 'none';
+      pauseScreen.style.display = 'none';
+      hud.style.display = 'block';
+      state.running = true;
+      nextQuestion();
+    }
+
+    function endGame() {
+      state.running = false; state.isFiring = false;
+      if (state.zoomed) toggleZoom(false);
+      if (document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
+      hud.style.display = 'none';
+      gameoverScreen.style.display = 'flex';
+      saveStats(state.correctCount, state.maxCombo);
+
+      const total = state.correctCount + state.wrongCount;
+      const acc = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+      document.getElementById('final-stats').textContent =
+        `本局答對 ${state.correctCount} 題 ｜ 正確率 ${acc}% ｜ 最高連擊 ×${state.maxCombo}`;
+
+      const wrongArr = [...wrongMap.values()];
+      const wrap = document.getElementById('wrong-review-wrap');
+      const allOk = document.getElementById('all-correct-msg');
+      const list = document.getElementById('wrong-list');
+      list.innerHTML = '';
+      if (wrongArr.length > 0) {
+        wrap.style.display = 'block'; allOk.style.display = 'none';
+        wrongArr.forEach(item => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'wrong-chip';
+          chip.textContent = `🔊 ${item.label}`;
+          chip.onclick = () => speakItem(item);
+          list.appendChild(chip);
+        });
+      } else {
+        wrap.style.display = 'none'; allOk.style.display = 'block';
+      }
+    }
+
+    document.getElementById('btn-start').addEventListener('click', startGame);
+    document.getElementById('btn-restart').addEventListener('click', startGame);
+
+    // =========================================================================
+    // 5. 主迴圈
+    // =========================================================================
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (state.running && !state.paused) {
+        camera.rotation.y = state.yaw;
+        camera.rotation.x = state.pitch;
+
+        if (state.feverTimer > 0) {
+          state.feverTimer = Math.max(0, state.feverTimer - dt);
+          updateHUD();
+        }
+        if (state.reloading) {
+          state.reloadTimer -= dt;
+          if (state.reloadTimer <= 0) {
+            weapons[state.currentWeapon].mag = weapons[state.currentWeapon].magSize;
+            state.reloading = false;
+            updateHUD();
+          }
+        }
+
+        let mx = state.moveInput.x, mz = state.moveInput.y;
+        if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+        if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        const len = Math.hypot(mx, mz);
+        if (len > 1) { mx /= len; mz /= len; }
+
+        const spd = state.zoomed ? 4.4 : 7.8;
+        const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+        const rgt = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+        const np = state.playerPos.clone().addScaledVector(fwd, -mz * spd * dt).addScaledVector(rgt, mx * spd * dt);
+        if (!checkCollision(new THREE.Vector3(np.x, 1.7, state.playerPos.z))) state.playerPos.x = np.x;
+        if (!checkCollision(new THREE.Vector3(state.playerPos.x, 1.7, np.z))) state.playerPos.z = np.z;
+
+        if (!state.onGround) {
+          state.playerVelY -= 19 * dt;
+          state.playerPos.y += state.playerVelY * dt;
+          if (state.playerPos.y <= 1.7) { state.playerPos.y = 1.7; state.playerVelY = 0; state.onGround = true; }
+        }
+        camera.position.copy(state.playerPos);
+
+        gunRoot.position.z += (-0.45 - gunRoot.position.z) * 14 * dt;
+        gunRoot.rotation.x += (0 - gunRoot.rotation.x) * 14 * dt;
+
+        if (state.isFiring) tryFire(now / 1000);
+
+        // 更新目標喪屍移動與分離
+        state.zombies.forEach((z, idx) => {
+          const toP = new THREE.Vector3(state.playerPos.x - z.mesh.position.x, 0, state.playerPos.z - z.mesh.position.z);
+          const dist = toP.length();
+          if (dist > 0.01) {
+            toP.normalize();
+            z.mesh.rotation.y = Math.atan2(toP.x, toP.z);
+            if (dist > 1.7) {
+              const sep = new THREE.Vector3();
+              state.zombies.forEach((oz, j) => {
+                if (j === idx) return;
+                const dx = z.mesh.position.x - oz.mesh.position.x, dz = z.mesh.position.z - oz.mesh.position.z;
+                const d = Math.hypot(dx, dz);
+                if (d > 0.01 && d < 2.2) { sep.x += (dx / d) * (2.2 - d); sep.z += (dz / d) * (2.2 - d); }
+              });
+              const dir = toP.clone().add(sep).normalize();
+              const nx = z.mesh.position.x + dir.x * z.speed * dt;
+              const nz = z.mesh.position.z + dir.z * z.speed * dt;
+              if (!checkCollision(new THREE.Vector3(nx, 0, z.mesh.position.z))) z.mesh.position.x = nx;
+              if (!checkCollision(new THREE.Vector3(z.mesh.position.x, 0, nz))) z.mesh.position.z = nz;
+              const sw = Math.sin(now * 0.008 + z.phase) * 0.55;
+              z.lLeg.rotation.x = sw; z.rLeg.rotation.x = -sw;
+            } else {
+              z.attackCooldown -= dt;
+              if (z.attackCooldown <= 0) {
+                z.attackCooldown = 1.25;
+                state.hp -= 10;
+                const dv = document.getElementById('damage-vignette');
+                dv.style.opacity = '1';
+                clearTimeout(dv._t); dv._t = setTimeout(() => { dv.style.opacity = '0'; }, 200);
+                updateHUD();
+                if (state.hp <= 0) endGame();
+              }
+            }
+          }
+        });
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.life -= dt; p.vel.y -= 9.8 * dt;
+          p.mesh.position.addScaledVector(p.vel, dt);
+          if (p.life <= 0) { scene.remove(p.mesh); state.particles.splice(i, 1); }
+        }
+        for (let i = state.tracers.length - 1; i >= 0; i--) {
+          const t = state.tracers[i];
+          t.life -= dt;
+          if (t.life <= 0) { scene.remove(t.line); t.line.geometry.dispose(); t.line.material.dispose(); state.tracers.splice(i, 1); }
+        }
+        drawRadar();
+      } else if (!state.running) {
+        const a = now * 0.00025;
+        camera.position.set(Math.sin(a) * 20, 6.5, Math.cos(a) * 20);
+        camera.lookAt(0, 1.5, 0);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
