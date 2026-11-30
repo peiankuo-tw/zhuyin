@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>3D 語文特戰隊：注音・生字・英文射擊大作戰｜快樂學習小教室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -18,8 +21,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0b1120;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #070d19;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
       color: #f8fafc;
     }
     #game-canvas {
@@ -38,110 +41,156 @@
     }
     .top-bar {
       position: absolute;
-      top: 10px;
-      left: 12px;
-      right: 12px;
+      top: 12px;
+      left: 14px;
+      right: 14px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
     }
-    .panel {
-      background: rgba(15, 23, 42, 0.84);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      backdrop-filter: blur(6px);
-      border-radius: 14px;
-      padding: 8px 12px;
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 10px 14px;
     }
-    .stat-panel { min-width: 175px; }
+    .stat-panel { min-width: 188px; }
     .bar-label {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 3px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 4px;
       color: #e2e8f0;
     }
     .bar-bg {
       width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.14);
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 99px;
       overflow: hidden;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
     }
     #hp-fill {
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, #ef4444, #22c55e);
-      transition: width 0.14s ease;
+      background: linear-gradient(90deg, #f43f5e, #fb923c, #22c55e);
+      border-radius: 99px;
+      transition: width 0.16s ease;
     }
     .combo-row {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
-      font-weight: 800;
-      color: #fbbf24;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde047;
     }
 
-    /* 中央頂部：語文目標題目卡 */
+    /* 中央頂部：精緻語文目標任務卡 */
     .quest-panel {
       text-align: center;
-      min-width: min(360px, 50vw);
-      max-width: 460px;
-      border: 2px solid #38bdf8;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
+      min-width: min(370px, 52vw);
+      max-width: 480px;
+      border: 2px solid rgba(56, 189, 248, 0.75);
+      box-shadow: 0 10px 32px rgba(2, 132, 199, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
       pointer-events: auto;
-      padding: 8px 16px;
+      padding: 10px 18px 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
     }
     .quest-panel.fever {
       border-color: #facc15;
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.6);
-      background: rgba(66, 32, 6, 0.9);
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.55);
+      background: linear-gradient(160deg, rgba(120, 53, 15, 0.92), rgba(69, 26, 3, 0.88));
+    }
+    .quest-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
     }
     .quest-tag {
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 900;
       color: #7dd3fc;
-      letter-spacing: 0.5px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    /* 5 格狂熱能量集氣槽 */
+    .fever-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .fever-dot {
+      width: 16px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: all 0.2s ease;
+    }
+    .fever-dot.lit {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.85);
     }
     .quest-main {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       margin: 4px 0;
     }
     #quest-prompt {
-      font-size: clamp(20px, 3vw, 28px);
+      font-size: clamp(22px, 3vw, 30px);
       font-weight: 900;
       color: #fef08a;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+      letter-spacing: 0.5px;
     }
     #btn-speak {
       border: none;
-      background: linear-gradient(135deg, #0284c7, #2563eb);
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
       color: #fff;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 800;
-      padding: 6px 11px;
+      font-weight: 900;
+      padding: 7px 14px;
       border-radius: 999px;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.45);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.5);
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
     }
-    #btn-speak:active { transform: scale(0.95); }
+    #btn-speak:active { transform: scale(0.94); }
+    @keyframes pulseSpeak {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      50% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0); }
+    }
+    #btn-speak.speaking {
+      animation: pulseSpeak 0.9s infinite;
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+    }
     #quest-sub {
       font-size: 12px;
       color: #cbd5e1;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .right-stack {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 7px;
     }
     .right-top {
       display: flex;
@@ -152,25 +201,27 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.86);
       border: 2px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
     .weapon-panel {
       text-align: right;
-      min-width: 150px;
+      min-width: 156px;
     }
-    #weapon-name { font-size: 12px; font-weight: 800; color: #38bdf8; }
-    #ammo-text { font-size: 18px; font-weight: 900; color: #fff; }
-    #reload-hint { font-size: 11px; color: #fbbf24; min-height: 14px; }
+    #weapon-name { font-size: 12px; font-weight: 900; color: #38bdf8; }
+    #ammo-text { font-size: 20px; font-weight: 900; color: #fff; margin-top: 1px; }
+    #reload-hint { font-size: 11px; color: #fbbf24; min-height: 15px; font-weight: 700; }
     #btn-pause {
       pointer-events: auto;
-      padding: 6px 12px;
-      border-radius: 9px;
+      padding: 6px 13px;
+      border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(15, 23, 42, 0.86);
       color: #e2e8f0;
+      font-family: inherit;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 900;
       cursor: pointer;
     }
 
@@ -179,19 +230,19 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       transform: translate(-50%, -50%);
     }
     #crosshair::before, #crosshair::after {
       content: "";
       position: absolute;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border-radius: 2px;
-      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.9);
     }
-    #crosshair::before { top: 13px; left: 3px; width: 22px; height: 2px; }
-    #crosshair::after { left: 13px; top: 3px; width: 2px; height: 22px; }
+    #crosshair::before { top: 14px; left: 3px; width: 24px; height: 2px; }
+    #crosshair::after { left: 14px; top: 3px; width: 2px; height: 24px; }
 
     #sniper-scope {
       position: fixed;
@@ -213,8 +264,8 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       transform: translate(-50%, -50%) rotate(45deg);
       border: 3px solid #22c55e;
       opacity: 0;
@@ -232,19 +283,19 @@
     }
     #toast {
       position: absolute;
-      top: 126px;
+      top: 136px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(16, 185, 129, 0.94);
+      background: linear-gradient(135deg, #10b981, #059669);
       color: #fff;
-      padding: 7px 16px;
+      padding: 8px 18px;
       border-radius: 999px;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
       white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
       z-index: 25;
     }
 
@@ -258,99 +309,79 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       border: 1px solid rgba(148, 163, 184, 0.28);
-      padding: 6px;
-      border-radius: 12px;
+      backdrop-filter: blur(8px);
+      padding: 6px 8px;
+      border-radius: 14px;
       pointer-events: auto;
       z-index: 25;
       max-width: 62vw;
     }
     .w-slot {
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
       color: #94a3b8;
-      background: rgba(30, 41, 59, 0.7);
+      background: rgba(30, 41, 59, 0.72);
       border: 1px solid transparent;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
     .w-slot.active {
       color: #fff;
-      background: rgba(2, 132, 199, 0.72);
-      border-color: #38bdf8;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #7dd3fc;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45);
     }
 
     /* 平板觸控區 */
-    #touch-zones {
-      position: fixed;
-      inset: 0;
-      pointer-events: auto;
-      z-index: 5;
-    }
+    #touch-zones { position: fixed; inset: 0; pointer-events: auto; z-index: 5; }
     #joystick-base {
       position: fixed;
-      width: 116px;
-      height: 116px;
-      border-radius: 50%;
+      width: 116px; height: 116px; border-radius: 50%;
       background: rgba(255, 255, 255, 0.08);
       border: 2px solid rgba(255, 255, 255, 0.28);
-      display: none;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 15;
+      display: none; transform: translate(-50%, -50%);
+      pointer-events: none; z-index: 15;
     }
     #joystick-stick {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(56, 189, 248, 0.75);
-      border: 2px solid #e0f2fe;
-      transform: translate(-50%, -50%);
+      position: absolute; top: 50%; left: 50%;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.78);
+      border: 2px solid #e0f2fe; transform: translate(-50%, -50%);
     }
     .action-buttons {
-      position: fixed;
-      right: 16px;
-      bottom: 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-      z-index: 30;
-      pointer-events: auto;
+      position: fixed; right: 16px; bottom: 18px;
+      display: flex; flex-direction: column; align-items: flex-end;
+      gap: 10px; z-index: 30; pointer-events: auto;
     }
     .sub-actions { display: flex; gap: 8px; }
     .btn-circle {
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.35);
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.85);
       color: #f8fafc;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      font-family: inherit; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
-    .btn-small { width: 52px; height: 52px; font-size: 11px; text-align: center; line-height: 1.15; }
-    .btn-small.toggled { background: rgba(56, 189, 248, 0.55); border-color: #7dd3fc; }
+    .btn-small { width: 54px; height: 54px; font-size: 11px; text-align: center; line-height: 1.15; }
+    .btn-small.toggled { background: rgba(56, 189, 248, 0.6); border-color: #7dd3fc; }
     #btn-fire {
-      width: 86px;
-      height: 86px;
-      font-size: 17px;
-      background: rgba(220, 38, 38, 0.86);
-      border: 3px solid rgba(254, 202, 202, 0.88);
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
+      width: 88px; height: 88px; font-size: 17px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: 3px solid rgba(254, 202, 202, 0.9);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.5);
     }
 
-    /* 選單與結算遮罩 */
+    /* 精緻化開始／暫停／結算選單 */
     .overlay-screen {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.94), rgba(2, 6, 23, 0.98));
+      background: radial-gradient(circle at 50% 15%, rgba(30, 58, 138, 0.35), rgba(2, 6, 23, 0.96) 70%);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -359,12 +390,13 @@
       overflow-y: auto;
     }
     .modal-box {
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      border-radius: 18px;
-      padding: 20px 22px;
-      width: min(760px, 96vw);
-      max-height: 92vh;
+      background: linear-gradient(175deg, rgba(15, 23, 42, 0.96), rgba(9, 14, 28, 0.98));
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 22px 24px;
+      width: min(800px, 96vw);
+      max-height: 93vh;
       overflow-y: auto;
       text-align: center;
     }
@@ -374,91 +406,148 @@
       align-items: center;
       margin-bottom: 10px;
       font-size: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
     .back-link {
       color: #7dd3fc;
       text-decoration: none;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: rgba(30, 41, 59, 0.8);
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
       border: 1px solid rgba(56, 189, 248, 0.35);
+      transition: all 0.15s ease;
+    }
+    .back-link:hover { background: rgba(2, 132, 199, 0.35); color: #fff; }
+    .mastered-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde047;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 900;
     }
     h1 {
       margin: 4px 0 6px;
-      font-size: clamp(22px, 4vw, 34px);
-      color: #fde047;
+      font-size: clamp(24px, 4vw, 36px);
+      background: linear-gradient(90deg, #fde047, #fb923c, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .subtitle {
       font-size: 13px;
       color: #cbd5e1;
-      margin: 0 0 14px;
-      line-height: 1.5;
+      margin: 0 0 16px;
+      line-height: 1.55;
     }
     .mode-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .mode-tab {
-      padding: 10px 6px;
-      border-radius: 12px;
-      border: 2px solid rgba(148, 163, 184, 0.25);
-      background: rgba(30, 41, 59, 0.72);
+      padding: 11px 8px;
+      border-radius: 14px;
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
       color: #cbd5e1;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
+    .mode-tab:hover { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
     .mode-tab.active {
       border-color: #38bdf8;
-      background: rgba(2, 132, 199, 0.42);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.45), rgba(37, 99, 235, 0.35));
       color: #fff;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.28);
     }
     .config-card {
-      background: rgba(30, 41, 59, 0.68);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 14px;
-      padding: 12px 14px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 14px 16px;
       margin-bottom: 12px;
       text-align: left;
     }
     .select-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
     .field label {
       display: block;
       font-size: 11px;
       color: #94a3b8;
-      font-weight: 700;
-      margin-bottom: 3px;
+      font-weight: 900;
+      margin-bottom: 4px;
     }
     .field select, .field input[type="text"] {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: #0f172a;
       color: #f8fafc;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       pointer-events: auto;
       user-select: text;
       -webkit-user-select: text;
     }
-    .preview-chars {
-      font-size: 13px;
-      color: #fde68a;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 8px 10px;
-      border-radius: 8px;
-      line-height: 1.5;
-      word-break: break-all;
+    /* 可點擊試聽的生字徽章預覽區 */
+    .char-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 86px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
+    .char-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .char-chip:hover { background: rgba(56, 189, 248, 0.38); transform: scale(1.06); }
+    .voice-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .voice-test-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(2, 132, 199, 0.3);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .voice-test-btn:hover { background: rgba(2, 132, 199, 0.55); }
+
     .map-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -466,80 +555,78 @@
       margin-bottom: 14px;
     }
     .map-btn {
-      padding: 9px 8px;
-      border-radius: 10px;
-      border: 2px solid rgba(148, 163, 184, 0.25);
-      background: rgba(30, 41, 59, 0.7);
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
       color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 800;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .map-btn.selected {
       border-color: #facc15;
-      background: rgba(202, 138, 4, 0.32);
+      background: linear-gradient(135deg, rgba(202, 138, 4, 0.38), rgba(180, 83, 9, 0.3));
       color: #fef08a;
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.22);
     }
     .primary-btn {
-      padding: 12px 32px;
-      font-size: 16px;
+      padding: 13px 34px;
+      font-family: inherit;
+      font-size: 17px;
       font-weight: 900;
       color: #fff;
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      background: linear-gradient(135deg, #f43f5e, #ea580c);
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+      box-shadow: 0 6px 0 #9f1239, 0 10px 24px rgba(244, 63, 94, 0.45);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
+    .primary-btn:hover { transform: translateY(-2px); }
+    .primary-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 #9f1239; }
     .secondary-btn {
       padding: 10px 18px;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       color: #e2e8f0;
       background: rgba(51, 65, 85, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
     }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 12px;
-    }
-    .wrong-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin: 12px 0;
-    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+    .wrong-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
     .wrong-chip {
-      background: rgba(127, 29, 29, 0.75);
+      background: rgba(127, 29, 29, 0.78);
       border: 1px solid #f87171;
       color: #fef2f2;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
       cursor: pointer;
     }
     .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       margin: 10px 0;
       padding: 10px 14px;
       background: rgba(30, 41, 59, 0.7);
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
     }
     @media (max-width: 640px) {
       .mode-tabs { grid-template-columns: repeat(2, 1fr); }
-      .stat-panel { min-width: 128px; }
+      .stat-panel { min-width: 132px; }
       #radar-canvas { display: none; }
     }
   </style>
@@ -555,8 +642,8 @@
     <div id="joystick-base"><div id="joystick-stick"></div></div>
 
     <div class="top-bar">
-      <div class="panel stat-panel">
-        <div class="bar-label"><span>生命值</span><span id="hp-text">100 / 100</span></div>
+      <div class="glass-panel stat-panel">
+        <div class="bar-label"><span>❤️ 生命值</span><span id="hp-text">100 / 100</span></div>
         <div class="bar-bg"><div id="hp-fill"></div></div>
         <div class="combo-row">
           <span id="score-text">答對：0 題</span>
@@ -564,9 +651,14 @@
         </div>
       </div>
 
-      <!-- 中央語文目標卡 -->
-      <div class="panel quest-panel" id="quest-panel">
-        <div class="quest-tag" id="quest-tag">聽聲音・射擊正確目標</div>
+      <!-- 中央語文目標任務卡（附狂熱集氣條與聲波按鈕） -->
+      <div class="glass-panel quest-panel" id="quest-panel">
+        <div class="quest-top">
+          <span class="quest-tag" id="quest-tag">聽發音・射擊正確字牌</span>
+          <div class="fever-dots" id="fever-dots" title="連對 5 題啟動無限子彈狂熱模式">
+            <span class="fever-dot"></span><span class="fever-dot"></span><span class="fever-dot"></span><span class="fever-dot"></span><span class="fever-dot"></span>
+          </div>
+        </div>
         <div class="quest-main">
           <span id="quest-prompt">載入中...</span>
           <button type="button" id="btn-speak">🔊 重聽 (H)</button>
@@ -577,13 +669,13 @@
       <div class="right-stack">
         <div class="right-top">
           <canvas id="radar-canvas" width="110" height="110"></canvas>
-          <div class="panel weapon-panel">
+          <div class="glass-panel weapon-panel">
             <div id="weapon-name">M4A1 突擊步槍</div>
             <div id="ammo-text">30 / ∞</div>
             <div id="reload-hint"></div>
           </div>
         </div>
-        <button type="button" id="btn-pause">暫停 (P)</button>
+        <button type="button" id="btn-pause">⏸ 暫停 (P)</button>
       </div>
     </div>
 
@@ -613,12 +705,11 @@
     <div class="modal-box">
       <div class="top-nav">
         <a class="back-link" href="../index.html">← 回快樂學習小教室</a>
-        <span style="color:#fbbf24;font-weight:800;" id="total-mastered-text">累計答對：0 題</span>
+        <span class="mastered-pill" id="total-mastered-text">🏆 累計答對：0 題</span>
       </div>
-      <h1>🎯 3D 語文特戰隊：射擊大作戰</h1>
-      <p class="subtitle">直接連動快樂學習小教室題庫！聽發音找正確的<strong>國小課本生字、注音符號或英文單字</strong>，瞄準頭頂字牌射擊，連對 5 題啟動狂熱模式！</p>
+      <h1>🎯 3D 語文特戰隊・射擊大作戰</h1>
+      <p class="subtitle">直接連動快樂學習小教室題庫！自動優選最自然人聲朗讀，連對 5 題集滿能量啟動「無限子彈狂熱模式」！</p>
 
-      <!-- 四大學習模式 -->
       <div class="mode-tabs" id="mode-tabs">
         <button type="button" class="mode-tab active" data-mode="hanzi">📝 國小課本生字</button>
         <button type="button" class="mode-tab" data-mode="zhuyin">✏️ 注音 37 音</button>
@@ -626,50 +717,27 @@
         <button type="button" class="mode-tab" data-mode="custom">✨ 自訂考字</button>
       </div>
 
-      <!-- 模式設定區 -->
       <div class="config-card">
-        <!-- 國小生字選項 -->
         <div id="cfg-hanzi">
           <div class="select-row">
-            <div class="field">
-              <label>版本</label>
-              <select id="sel-pub">
-                <option value="kangxuan">康軒</option>
-                <option value="nanyi">南一</option>
-                <option value="hanlin">翰林</option>
-              </select>
+            <div class="field"><label>版本</label>
+              <select id="sel-pub"><option value="kangxuan">康軒</option><option value="nanyi">南一</option><option value="hanlin">翰林</option></select>
             </div>
-            <div class="field">
-              <label>年級</label>
-              <select id="sel-grade">
-                <option value="1">一年級</option>
-                <option value="2">二年級</option>
-                <option value="3">三年級</option>
-                <option value="4">四年級</option>
-                <option value="5">五年級</option>
-                <option value="6">六年級</option>
-              </select>
+            <div class="field"><label>年級</label>
+              <select id="sel-grade"><option value="1">一年級</option><option value="2">二年級</option><option value="3">三年級</option><option value="4">四年級</option><option value="5">五年級</option><option value="6">六年級</option></select>
             </div>
-            <div class="field">
-              <label>學期</label>
-              <select id="sel-sem">
-                <option value="1">上學期</option>
-                <option value="2">下學期</option>
-              </select>
+            <div class="field"><label>學期</label>
+              <select id="sel-sem"><option value="1">上學期</option><option value="2">下學期</option></select>
             </div>
-            <div class="field">
-              <label>課次</label>
-              <select id="sel-lesson"></select>
-            </div>
+            <div class="field"><label>課次</label><select id="sel-lesson"></select></div>
           </div>
-          <div class="preview-chars" id="hanzi-preview">載入課本生字中...</div>
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;margin-bottom:5px;" id="hanzi-count-label">本課生字（點任一字可直接試聽發音）：</div>
+          <div class="char-chips" id="hanzi-preview"></div>
         </div>
 
-        <!-- 注音選項 -->
         <div id="cfg-zhuyin" style="display:none;">
           <div class="select-row">
-            <div class="field">
-              <label>注音範圍（含教育部標準真人發音）</label>
+            <div class="field"><label>注音範圍（內建教育部標準真人 WAV 音檔）</label>
               <select id="sel-zhuyin-group">
                 <option value="all">全部 37 個注音符號</option>
                 <option value="initials">聲母（ㄅ～ㄙ，21 個）</option>
@@ -677,14 +745,12 @@
               </select>
             </div>
           </div>
-          <div class="preview-chars">系統會播放教育部標準真人注音發音，並顯示生活詞語與 Emoji 提示（例：👨 爸爸 → 射擊 ㄅ）！</div>
+          <div style="font-size:12px;color:#fde68a;">先播教育部標準真人發音，再帶出親切詞語與 Emoji 提示（例：👨 爸爸 → 射擊 ㄅ）！</div>
         </div>
 
-        <!-- 英文單字選項 -->
         <div id="cfg-english" style="display:none;">
           <div class="select-row">
-            <div class="field">
-              <label>英文單字範圍</label>
+            <div class="field"><label>英文單字範圍</label>
               <select id="sel-eng-group">
                 <option value="all">全部 A～Z（140+ 單字）</option>
                 <option value="am">前半 A～M 單字</option>
@@ -692,39 +758,50 @@
               </select>
             </div>
           </div>
-          <div class="preview-chars">系統會唸出英文單字並顯示中文與 Emoji（例：🍎 蘋果），瞄準頭頂有「Apple」的目標開火！</div>
+          <div style="font-size:12px;color:#fde68a;">自然英語朗讀＋中文與 Emoji 提示（例：🍎 蘋果 → 射擊 Apple）！</div>
         </div>
 
-        <!-- 自訂考字選項 -->
         <div id="cfg-custom" style="display:none;">
           <div class="field">
-            <label>輸入本週要練的生字（直接連續輸入即可，至少 4 個字）</label>
+            <label>輸入本週要練的生字（直接連續輸入，至少 4 個字）</label>
             <input type="text" id="input-custom" value="拍手一起玩大小中人早安快樂學習" />
           </div>
         </div>
+
+        <!-- 自然語音人聲選擇器與試聽 -->
+        <div class="voice-bar">
+          <div class="field">
+            <label>🎙️ 朗讀人聲（自動優選自然人聲，建議使用 Edge / Chrome 可選高擬真語音）</label>
+            <select id="sel-voice"><option value="auto">自動優選最自然人聲</option></select>
+          </div>
+          <button type="button" class="voice-test-btn" id="btn-test-voice">🔊 試聽語音</button>
+        </div>
       </div>
 
-      <!-- 3 張戰場地圖 -->
       <div class="map-row" id="map-row">
         <button type="button" class="map-btn selected" data-map="outpost">🏜️ 荒廢軍事前哨</button>
         <button type="button" class="map-btn" data-map="city">🌃 午夜霓虹街區</button>
         <button type="button" class="map-btn" data-map="lab">🧪 生化科技實驗室</button>
       </div>
 
-      <p style="font-size:12px;color:#94a3b8;margin:0 0 12px;">
-        <strong>電腦：</strong>WASD 移動、滑鼠左鍵射擊、右鍵開鏡、1~4 切槍、R 換彈、H 重聽發音、Space 跳躍、P 暫停 ｜ <strong>平板：</strong>左側搖桿移動、右側轉向開火
+      <p style="font-size:12px;color:#94a3b8;margin:0 0 14px;">
+        <strong>電腦：</strong>WASD 移動、滑鼠左鍵射擊、右鍵開鏡、1~4 切槍、R 換彈、H 重聽、Space 跳躍、P 暫停 ｜ <strong>平板：</strong>雙手虛擬搖桿與觸控鈕
       </p>
-      <button type="button" class="primary-btn" id="btn-start">部署特戰隊・開始認字作戰！</button>
+      <button type="button" class="primary-btn" id="btn-start">🚀 部署特戰隊・開始認字作戰！</button>
     </div>
   </div>
 
   <!-- 暫停畫面 -->
   <div class="overlay-screen" id="pause-screen" style="display:none;">
     <div class="modal-box" style="max-width:440px;">
-      <h1 style="font-size:26px;color:#38bdf8;">作戰暫停</h1>
+      <h1 style="font-size:26px;">作戰暫停</h1>
       <div class="setting-row">
         <span>瞄準靈敏度：<strong id="sens-val">1.0x</strong></span>
         <input type="range" id="sens-slider" min="0.4" max="2.2" step="0.1" value="1.0" />
+      </div>
+      <div class="setting-row">
+        <span>語音朗讀速度：<strong id="rate-val">0.92x</strong></span>
+        <input type="range" id="rate-slider" min="0.7" max="1.2" step="0.05" value="0.92" />
       </div>
       <div class="btn-row">
         <button type="button" class="primary-btn" id="btn-resume">繼續作戰</button>
@@ -736,13 +813,13 @@
   <!-- 結算與錯題回顧畫面 -->
   <div class="overlay-screen" id="gameover-screen" style="display:none;">
     <div class="modal-box" style="max-width:560px;">
-      <h1 style="color:#f87171;">作戰結算與錯題回顧</h1>
+      <h1>作戰結算與錯題回顧</h1>
       <p id="final-stats" class="subtitle"></p>
       <div id="wrong-review-wrap" style="display:none;">
-        <div style="font-size:13px;font-weight:800;color:#fca5a5;margin-bottom:6px;">本局答錯的字詞（點擊可重聽發音）：</div>
+        <div style="font-size:13px;font-weight:900;color:#fca5a5;margin-bottom:6px;">本局答錯的字詞（點擊可重聽發音）：</div>
         <div class="wrong-list" id="wrong-list"></div>
       </div>
-      <div id="all-correct-msg" style="display:none;color:#4ade80;font-weight:800;font-size:15px;margin:12px 0;">
+      <div id="all-correct-msg" style="display:none;color:#4ade80;font-weight:900;font-size:16px;margin:12px 0;">
         🎉 太厲害了！本局完全沒有答錯！
       </div>
       <div class="btn-row">
@@ -753,13 +830,125 @@
     </div>
   </div>
 
-  <!-- 共用快樂學習小教室資料庫與 Three.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="../zhuyin/vocab-db.js"></script>
   <script src="../english/vocab-db.js"></script>
   <script>
     // =========================================================================
-    // 1. 題庫與語音朗讀引擎（連動 ../data/*.json、ZhuyinDB、EnglishDB）
+    // 1. 智慧自然語音引擎（優先挑選 Natural / Online / Google / Apple 自然人聲）
+    // =========================================================================
+    let speechRate = 0.92;
+    let preferredVoiceName = 'auto';
+    let availableVoices = [];
+    const selVoice = document.getElementById('sel-voice');
+
+    function scoreVoice(v, isEnglish) {
+      const name = (v.name || '').toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      let score = 0;
+      if (isEnglish) {
+        if (lang.startsWith('en-us')) score += 40;
+        else if (lang.startsWith('en')) score += 25;
+        else return -1;
+        if (name.includes('natural') || name.includes('online')) score += 60;
+        if (name.includes('aria') || name.includes('jenny') || name.includes('google us')) score += 45;
+        if (name.includes('samantha') || name.includes('ava')) score += 35;
+      } else {
+        if (lang.includes('zh-tw') || lang.includes('zh_tw')) score += 50;
+        else if (lang.startsWith('zh')) score += 20;
+        else return -1;
+        // Edge 超自然台灣人聲最高分，其次 Google 國語（臺灣）與 Apple Meijia
+        if (name.includes('natural') || name.includes('online')) score += 70;
+        if (name.includes('hsiaochen') || name.includes('hsiaoyu') || name.includes('yunjhe')) score += 55;
+        if (name.includes('google') && lang.includes('tw')) score += 50;
+        if (name.includes('meijia') || name.includes('mei-jia') || name.includes('sinji')) score += 45;
+      }
+      return score;
+    }
+
+    function pickBestVoice(lang) {
+      const isEng = lang.startsWith('en');
+      if (preferredVoiceName !== 'auto') {
+        const manual = availableVoices.find(v => v.name === preferredVoiceName);
+        if (manual) return manual;
+      }
+      let best = null, bestScore = -1;
+      for (const v of availableVoices) {
+        const s = scoreVoice(v, isEng);
+        if (s > bestScore) { bestScore = s; best = v; }
+      }
+      return best;
+    }
+
+    function refreshVoiceList() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const zhVoices = availableVoices
+        .filter(v => (v.lang || '').toLowerCase().startsWith('zh'))
+        .sort((a, b) => scoreVoice(b, false) - scoreVoice(a, false));
+
+      const prev = selVoice.value || 'auto';
+      selVoice.innerHTML = `<option value="auto">自動優選最自然台灣人聲${zhVoices[0] ? `（目前：${zhVoices[0].name.replace(/Microsoft |Google /g, '')}）` : ''}</option>` +
+        zhVoices.map(v => `<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+      if ([...selVoice.options].some(o => o.value === prev)) selVoice.value = prev;
+    }
+
+    if ('speechSynthesis' in window) {
+      refreshVoiceList();
+      window.speechSynthesis.onvoiceschanged = refreshVoiceList;
+    }
+    selVoice.addEventListener('change', () => { preferredVoiceName = selVoice.value; });
+    document.getElementById('btn-test-voice').addEventListener('click', () => {
+      speakTTS('小朋友你好！準備好一起挑戰生字射擊了嗎？', 'zh-TW');
+    });
+
+    let currentAudioEl = null;
+    const btnSpeakEl = document.getElementById('btn-speak');
+
+    function setSpeakingUI(on) {
+      if (btnSpeakEl) btnSpeakEl.classList.toggle('speaking', on);
+    }
+
+    function speakTTS(text, lang = 'zh-TW') {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = lang.startsWith('en') ? Math.min(1.05, speechRate) : speechRate;
+        u.pitch = 1.06; // 略為明亮親切的語調，不會死氣沉沉
+        const voice = pickBestVoice(lang);
+        if (voice) u.voice = voice;
+        u.onstart = () => setSpeakingUI(true);
+        u.onend = () => setSpeakingUI(false);
+        u.onerror = () => setSpeakingUI(false);
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function speakItem(item) {
+      if (!item) return;
+      // 注音模式：先播教育部標準真人 WAV，再自然朗讀詞語
+      if (item.audioUrl) {
+        try {
+          if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl.currentTime = 0; }
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          currentAudioEl = new Audio(item.audioUrl);
+          setSpeakingUI(true);
+          currentAudioEl.onended = () => {
+            setSpeakingUI(false);
+            if (item.followWord) setTimeout(() => speakTTS(item.followWord, 'zh-TW'), 180);
+          };
+          currentAudioEl.onerror = () => { setSpeakingUI(false); speakTTS(item.speakText, item.speakLang); };
+          currentAudioEl.play().catch(() => { setSpeakingUI(false); speakTTS(item.speakText, item.speakLang); });
+          return;
+        } catch (e) {}
+      }
+      speakTTS(item.speakText, item.speakLang);
+    }
+
+    // =========================================================================
+    // 2. 題庫連動與紀錄
     // =========================================================================
     const STATS_KEY = 'shooter_practice_stats_v1';
     function loadStats() {
@@ -771,15 +960,15 @@
       s.correct = (s.correct || 0) + addCorrect;
       s.bestCombo = Math.max(s.bestCombo || 0, combo);
       try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch (e) {}
-      document.getElementById('total-mastered-text').textContent = `累計答對：${s.correct} 題`;
+      document.getElementById('total-mastered-text').textContent = `🏆 累計答對：${s.correct} 題`;
     }
-    document.getElementById('total-mastered-text').textContent = `累計答對：${loadStats().correct || 0} 題`;
+    document.getElementById('total-mastered-text').textContent = `🏆 累計答對：${loadStats().correct || 0} 題`;
 
     let selectedMode = 'hanzi';
     let selectedMapKey = 'outpost';
     let hanziDataCache = {};
     let currentHanziLessons = [];
-    let activeDeck = []; // [{ label, promptText, subText, speakText, speakLang, audioUrl }]
+    let activeDeck = [];
     let currentTarget = null;
     let wrongMap = new Map();
 
@@ -799,10 +988,8 @@
           json = await res.json();
           hanziDataCache[key] = json;
         } catch (e) {
-          // 離線或本機 file:// 備援題庫
           json = {
-            publisherName: '預設',
-            grade: 1,
+            publisherName: '預設', grade: 1,
             semesters: {
               '1': [{ lesson: 1, title: '第一課 拍拍手', chars: '拍手一起玩大小中人早安快樂' }],
               '2': [{ lesson: 1, title: '第一課 春天來了', chars: '春天來到花開風吹暖種子發芽' }]
@@ -810,24 +997,26 @@
           };
         }
       }
-      const lessons = (json.semesters && json.semesters[selSem.value]) || [];
-      currentHanziLessons = lessons;
+      currentHanziLessons = (json.semesters && json.semesters[selSem.value]) || [];
       selLesson.innerHTML = `<option value="all">整學期總複習（全部課次）</option>` +
-        lessons.map((l, idx) => `<option value="${idx}">${l.title}</option>`).join('');
+        currentHanziLessons.map((l, idx) => `<option value="${idx}">${l.title}</option>`).join('');
       updateHanziPreview();
     }
 
     function updateHanziPreview() {
       const val = selLesson.value;
-      let chars = '';
-      if (val === 'all') {
-        chars = currentHanziLessons.map(l => l.chars).join('');
-      } else {
-        const l = currentHanziLessons[parseInt(val, 10)];
-        chars = l ? l.chars : '';
-      }
+      const chars = val === 'all' ? currentHanziLessons.map(l => l.chars).join('') : ((currentHanziLessons[parseInt(val, 10)] || {}).chars || '');
       const unique = [...new Set(chars.replace(/\s+/g, '').split(''))];
-      hanziPreview.textContent = `本範圍共 ${unique.length} 個生字：${unique.slice(0, 36).join('、')}${unique.length > 36 ? '…' : ''}`;
+      document.getElementById('hanzi-count-label').textContent = `本範圍共 ${unique.length} 個生字（點任一字可直接試聽發音）：`;
+      hanziPreview.innerHTML = '';
+      unique.slice(0, 60).forEach(ch => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'char-chip';
+        chip.textContent = ch;
+        chip.onclick = () => speakTTS(ch, 'zh-TW');
+        hanziPreview.appendChild(chip);
+      });
     }
 
     selPub.addEventListener('change', loadHanziMenu);
@@ -859,9 +1048,9 @@
               seen.add(ch);
               activeDeck.push({
                 label: ch,
-                promptText: '🎧 聽聲音找生字',
-                subText: `來源：${l.title}（按 H 重聽）`,
-                speakText: ch,
+                promptText: '🎧 請聽聲音找生字',
+                subText: `${l.title}（按 H 或點喇叭重聽）`,
+                speakText: `請找，${ch}`,
                 speakLang: 'zh-TW',
                 audioUrl: null
               });
@@ -880,8 +1069,9 @@
           activeDeck.push({
             label: sym,
             promptText: `${pick.emoji} ${pick.word}`,
-            subText: `找開頭注音（${pick.reading}）`,
+            subText: `找出正確注音（${pick.reading}）`,
             speakText: pick.word,
+            followWord: pick.word,
             speakLang: 'zh-TW',
             audioUrl
           });
@@ -890,12 +1080,11 @@
         const grp = document.getElementById('sel-eng-group').value;
         const letters = window.EnglishDB.ENGLISH_LETTERS.filter(l => grp === 'all' || l.half === grp);
         letters.forEach(item => {
-          const words = window.EnglishDB.ENGLISH_VOCAB_DB[item.letter] || [];
-          words.forEach(w => {
+          (window.EnglishDB.ENGLISH_VOCAB_DB[item.letter] || []).forEach(w => {
             activeDeck.push({
               label: w.word,
               promptText: `${w.emoji} ${w.zh}`,
-              subText: `聽英文發音，射擊正確單字！`,
+              subText: '聽自然英語發音，射擊正確單字！',
               speakText: w.word,
               speakLang: 'en-US',
               audioUrl: null
@@ -908,9 +1097,9 @@
         (unique.length >= 4 ? unique : ['大', '小', '中', '人', '天', '地']).forEach(ch => {
           activeDeck.push({
             label: ch,
-            promptText: '🎧 聽聲音找自訂生字',
+            promptText: '🎧 請聽聲音找自訂生字',
             subText: '本週聽寫特訓（按 H 重聽）',
-            speakText: ch,
+            speakText: `請找，${ch}`,
             speakLang: 'zh-TW',
             audioUrl: null
           });
@@ -918,38 +1107,66 @@
       }
       if (activeDeck.length < 4) {
         ['大', '小', '中', '人'].forEach(ch => activeDeck.push({
-          label: ch, promptText: '🎧 聽聲音找生字', subText: '基礎字庫', speakText: ch, speakLang: 'zh-TW', audioUrl: null
+          label: ch, promptText: '🎧 請聽聲音找生字', subText: '基礎字庫', speakText: `請找，${ch}`, speakLang: 'zh-TW', audioUrl: null
         }));
       }
     }
 
-    let currentAudioEl = null;
-    function speakItem(item) {
-      if (!item) return;
-      if (item.audioUrl) {
-        try {
-          if (currentAudioEl) { currentAudioEl.pause(); currentAudioEl.currentTime = 0; }
-          currentAudioEl = new Audio(item.audioUrl);
-          currentAudioEl.play().catch(() => speakTTS(item.speakText, item.speakLang));
-          return;
-        } catch (e) {}
+    // =========================================================================
+    // 3. 升級版白噪音槍聲與清脆和弦答對音效
+    // =========================================================================
+    let audioCtx = null, noiseBuf = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const len = audioCtx.sampleRate * 0.3;
+        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       }
-      speakTTS(item.speakText, item.speakLang);
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    function speakTTS(text, lang = 'zh-TW') {
-      if (!('speechSynthesis' in window) || !text) return;
+    function playSFX(kind) {
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang;
-        u.rate = lang === 'en-US' ? 0.9 : 0.85;
-        window.speechSynthesis.speak(u);
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        if (kind === 'correct') {
+          // 輕快明亮 C 大調和弦琶音
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            g.gain.setValueAtTime(0.14, now + i * 0.055);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.24);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.25);
+          });
+        } else if (kind === 'wrong') {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(145, now + 0.22);
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        } else {
+          // 白噪音濾波真實槍聲
+          const src = audioCtx.createBufferSource(); src.buffer = noiseBuf;
+          const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(kind === 'sniper' ? 850 : 1350, now);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(kind === 'sniper' ? 0.3 : 0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'sniper' ? 0.24 : 0.09));
+          src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+          src.start(now); src.stop(now + 0.26);
+        }
       } catch (e) {}
     }
 
     // =========================================================================
-    // 2. Three.js 3D 場景、武器與程序化紋理
+    // 4. Three.js 3D 場景、武器與精緻 3D 發光字牌
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -961,25 +1178,21 @@
     camera.rotation.order = 'YXZ';
     scene.add(camera);
 
-    const ambientLight = new THREE.AmbientLight(0x94a3b8, 1.05);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+    scene.add(new THREE.AmbientLight(0x94a3b8, 1.1));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
     dirLight.position.set(25, 45, 20);
-    scene.add(ambientLight, dirLight);
+    scene.add(dirLight);
 
-    // 4 把獨立造型第一人稱武器
     const gunRoot = new THREE.Group();
     gunRoot.position.set(0.28, -0.26, -0.45);
     camera.add(gunRoot);
     const weaponModels = [];
-    const muzzleMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.08, 0),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a })
-    );
+    const muzzleMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
     muzzleMesh.visible = false;
     gunRoot.add(muzzleMesh);
 
     (function buildWeapons() {
-      const dark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 });
+      const dark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.72 });
       const silver = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.85 });
       const blue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.6 });
       const wood = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.75 });
@@ -994,8 +1207,7 @@
       sg.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.44), dark));
       const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.52, 8), silver);
       b1.rotation.x = Math.PI / 2; b1.position.set(0, 0.03, -0.42);
-      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.24), wood);
-      p1.position.set(0, -0.02, -0.34);
+      const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.08, 0.24), wood); p1.position.set(0, -0.02, -0.34);
       sg.add(b1, p1); sg.userData.mz = -0.7;
 
       const smg = new THREE.Group();
@@ -1018,8 +1230,7 @@
     const ARENA_SIZE = 44;
     const mapGroup = new THREE.Group();
     scene.add(mapGroup);
-    let obstacles = [];
-    let mapMeshes = [];
+    let obstacles = [], mapMeshes = [];
 
     const mapConfigs = {
       outpost: { bg: 0x1c1917, fog: 0x1c1917, floor: '#332c27', wall: 0x292524, crates: [[-12,1.4,-12,3.6,2.8,3.6,0x57534e],[13,1.4,-10,4.8,2.8,2.6,0x3f6212],[-13,1.4,13,2.8,2.8,4.8,0x44403c],[12,1.4,12,3.6,2.8,3.6,0x7c2d12]] },
@@ -1032,12 +1243,12 @@
       obstacles = []; mapMeshes = [];
       const cfg = mapConfigs[key];
       scene.background = new THREE.Color(cfg.bg);
-      scene.fog = new THREE.FogExp2(cfg.fog, 0.013);
+      scene.fog = new THREE.FogExp2(cfg.fog, 0.012);
 
       const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.fillStyle = cfg.floor; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 252, 252);
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 252, 252);
       const floorTex = new THREE.CanvasTexture(c);
       floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(22, 22);
 
@@ -1070,67 +1281,44 @@
       });
     });
 
-    // =========================================================================
-    // 3. 音效與 3D 大字牌喪屍生成
-    // =========================================================================
-    let audioCtx = null;
-    function playBeep(kind) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        if (kind === 'correct') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(587, now);
-          osc.frequency.setValueAtTime(880, now + 0.08);
-          g.gain.setValueAtTime(0.2, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.28);
-        } else if (kind === 'wrong') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(180, now);
-          osc.frequency.linearRampToValueAtTime(110, now + 0.22);
-          g.gain.setValueAtTime(0.18, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.25);
-        } else {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(kind === 'sniper' ? 310 : 185, now);
-          osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
-          g.gain.setValueAtTime(0.15, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.11);
-        }
-      } catch (e) {}
-    }
-
+    // 精緻發光圓角 3D 字牌（含底部小三角指示箭頭）
     function createWordSign(text) {
       const c = document.createElement('canvas');
-      c.width = 320; c.height = 140;
+      c.width = 360; c.height = 176;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#0284c7';
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(10, 10, 300, 120, 22);
-      else ctx.rect(10, 10, 300, 120);
-      ctx.fill(); ctx.stroke();
 
-      const fontSize = text.length <= 2 ? 78 : (text.length <= 5 ? 56 : 42);
-      ctx.font = `900 ${fontSize}px "Noto Sans TC", sans-serif`;
+      ctx.save();
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.75)';
+      ctx.shadowBlur = 16;
+      const grad = ctx.createLinearGradient(0, 12, 0, 140);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(1, '#e0f2fe');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(18, 14, 324, 126, 26);
+      else ctx.rect(18, 14, 324, 126);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 底部指標小三角
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(164, 140); ctx.lineTo(196, 140); ctx.lineTo(180, 166);
+      ctx.closePath(); ctx.fill();
+
+      const fontSize = text.length <= 2 ? 84 : (text.length <= 5 ? 60 : 44);
+      ctx.font = `900 ${fontSize}px "Zen Maru Gothic", "Noto Sans TC", sans-serif`;
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 160, 74);
+      ctx.fillText(text, 180, 78);
 
       const tex = new THREE.CanvasTexture(c);
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-      sprite.scale.set(2.4, 1.05, 1);
+      sprite.scale.set(2.65, 1.3, 1);
       return sprite;
     }
 
@@ -1166,16 +1354,12 @@
 
     function checkCollision(pos) {
       if (Math.abs(pos.x) > ARENA_SIZE - 1.5 || Math.abs(pos.z) > ARENA_SIZE - 1.5) return true;
-      for (const b of obstacles) {
-        if (pos.x > b.minX && pos.x < b.maxX && pos.z > b.minZ && pos.z < b.maxZ) return true;
-      }
+      for (const b of obstacles) if (pos.x > b.minX && pos.x < b.maxX && pos.z > b.minZ && pos.z < b.maxZ) return true;
       return false;
     }
-
-    function findSafePos(minR = 14, maxR = 28) {
+    function findSafePos(minR = 13, maxR = 26) {
       for (let i = 0; i < 30; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const d = minR + Math.random() * (maxR - minR);
+        const ang = Math.random() * Math.PI * 2, d = minR + Math.random() * (maxR - minR);
         const pt = new THREE.Vector3(state.playerPos.x + Math.cos(ang) * d, 0, state.playerPos.z + Math.sin(ang) * d);
         if (!checkCollision(pt)) return pt;
       }
@@ -1189,29 +1373,21 @@
 
     function spawnWordZombie(item, isCorrect) {
       const group = new THREE.Group();
-      const skinColor = 0x3f6212;
-      const clothColor = 0x334155;
-      const clothMat = new THREE.MeshStandardMaterial({ color: clothColor, roughness: 0.8 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.7 });
-
+      const clothMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.68 });
       const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.24), clothMat); lLeg.position.set(-0.17, 0.36, 0);
       const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.24), clothMat); rLeg.position.set(0.17, 0.36, 0);
       const torso = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.88, 0.4), clothMat); torso.position.y = 1.15;
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), skinMat); head.position.y = 1.85;
-      const sign = createWordSign(item.label);
-      sign.position.set(0, 2.75, 0);
-
+      const sign = createWordSign(item.label); sign.position.set(0, 2.85, 0);
       group.add(lLeg, rLeg, torso, head, sign);
-      const pt = findSafePos(13, 27);
+      const pt = findSafePos();
       group.position.set(pt.x, 0, pt.z);
       scene.add(group);
-
       state.zombies.push({
-        mesh: group, head, torso, sign, lLeg, rLeg,
-        item, isCorrect,
-        speed: 1.9 + Math.min(state.correctCount * 0.05, 1.4),
-        attackCooldown: 0,
-        phase: Math.random() * Math.PI * 2
+        mesh: group, head, torso, sign, lLeg, rLeg, item, isCorrect,
+        speed: 1.85 + Math.min(state.correctCount * 0.045, 1.35),
+        attackCooldown: 0, phase: Math.random() * Math.PI * 2
       });
     }
 
@@ -1220,44 +1396,32 @@
       const pool = [...activeDeck].sort(() => Math.random() - 0.5);
       currentTarget = pool[0];
       const distractors = pool.filter(x => x.label !== currentTarget.label).slice(0, 4);
-
-      // 生成 1 隻正確目標 + 4 隻干擾目標（字牌都超清楚）
       spawnWordZombie(currentTarget, true);
       distractors.forEach(d => spawnWordZombie(d, false));
-
       document.getElementById('quest-prompt').textContent = currentTarget.promptText;
       document.getElementById('quest-sub').textContent = currentTarget.subText;
       speakItem(currentTarget);
       updateHUD();
     }
 
-    function showToast(msg, bg = 'rgba(16, 185, 129, 0.94)') {
+    function showToast(msg, bg = 'linear-gradient(135deg, #10b981, #059669)') {
       const el = document.getElementById('toast');
       el.textContent = msg; el.style.background = bg; el.style.opacity = '1';
-      clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1600);
+      clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 1600);
     }
 
-    const pGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
-    function spawnParticles(pos, hex, count = 10) {
+    const pGeo = new THREE.BoxGeometry(0.13, 0.13, 0.13);
+    function spawnParticles(pos, hex, count = 12) {
       const mat = new THREE.MeshBasicMaterial({ color: hex });
       for (let i = 0; i < count; i++) {
-        const m = new THREE.Mesh(pGeo, mat);
-        m.position.copy(pos);
-        scene.add(m);
-        state.particles.push({
-          mesh: m,
-          vel: new THREE.Vector3((Math.random()-0.5)*8, Math.random()*5+2, (Math.random()-0.5)*8),
-          life: 0.45
-        });
+        const m = new THREE.Mesh(pGeo, mat); m.position.copy(pos); scene.add(m);
+        state.particles.push({ mesh: m, vel: new THREE.Vector3((Math.random()-0.5)*8.5, Math.random()*5.5+2, (Math.random()-0.5)*8.5), life: 0.48 });
       }
     }
-
     function spawnTracer(a, b, hex) {
       const geo = new THREE.BufferGeometry().setFromPoints([a, b]);
       const mat = new THREE.LineBasicMaterial({ color: hex });
-      const line = new THREE.Line(geo, mat);
-      scene.add(line);
+      const line = new THREE.Line(geo, mat); scene.add(line);
       state.tracers.push({ line, life: 0.08 });
     }
 
@@ -1265,8 +1429,13 @@
       document.getElementById('hp-text').textContent = `${Math.max(0, Math.ceil(state.hp))} / ${state.maxHp}`;
       document.getElementById('hp-fill').style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
       document.getElementById('score-text').textContent = `答對：${state.correctCount} 題`;
-      document.getElementById('combo-text').textContent = state.feverTimer > 0 ? `🔥 狂熱中 (${Math.ceil(state.feverTimer)}s)` : `連擊 ×${state.combo}`;
+      document.getElementById('combo-text').textContent = state.feverTimer > 0 ? `🔥 狂熱 (${Math.ceil(state.feverTimer)}s)` : `連擊 ×${state.combo}`;
       document.getElementById('quest-panel').classList.toggle('fever', state.feverTimer > 0);
+
+      // 更新 5 格狂熱能量條
+      const litCount = state.feverTimer > 0 ? 5 : (state.combo % 5);
+      document.querySelectorAll('#fever-dots .fever-dot').forEach((d, i) => d.classList.toggle('lit', i < litCount));
+
       const w = weapons[state.currentWeapon];
       if (w) {
         document.getElementById('weapon-name').textContent = w.name;
@@ -1296,14 +1465,11 @@
       gunRoot.visible = !isSniper;
       document.getElementById('crosshair').style.display = isSniper ? 'none' : 'block';
     }
-
     function reloadWeapon() {
       const w = weapons[state.currentWeapon];
       if (state.reloading || w.mag === w.magSize) return;
       if (state.zoomed) toggleZoom(false);
-      state.reloading = true;
-      state.reloadTimer = w.reloadTime;
-      updateHUD();
+      state.reloading = true; state.reloadTimer = w.reloadTime; updateHUD();
     }
 
     const raycaster = new THREE.Raycaster();
@@ -1317,28 +1483,21 @@
       state.lastShot = now;
       if (state.feverTimer <= 0) w.mag--;
       updateHUD();
-      playBeep(state.currentWeapon === 3 ? 'sniper' : 'shoot');
+      playSFX(state.currentWeapon === 3 ? 'sniper' : 'shoot');
 
-      muzzleMesh.visible = true;
-      gunRoot.position.z = -0.34;
-      gunRoot.rotation.x = 0.08;
-      clearTimeout(muzzleMesh._t);
-      muzzleMesh._t = setTimeout(() => { muzzleMesh.visible = false; }, 55);
+      muzzleMesh.visible = true; gunRoot.position.z = -0.34; gunRoot.rotation.x = 0.08;
+      clearTimeout(muzzleMesh._t); muzzleMesh._t = setTimeout(() => { muzzleMesh.visible = false; }, 55);
 
       camera.updateMatrixWorld(true);
-      const muzzleOrigin = new THREE.Vector3();
-      muzzleMesh.getWorldPosition(muzzleOrigin);
+      const muzzleOrigin = new THREE.Vector3(); muzzleMesh.getWorldPosition(muzzleOrigin);
 
       const targets = [...mapMeshes];
       state.zombies.forEach((z, idx) => {
-        z.head.userData = { zIdx: idx };
-        z.torso.userData = { zIdx: idx };
-        z.sign.userData = { zIdx: idx };
+        z.head.userData = { zIdx: idx }; z.torso.userData = { zIdx: idx }; z.sign.userData = { zIdx: idx };
         targets.push(z.head, z.torso, z.sign);
       });
 
-      let hitZombie = null;
-      let hitPoint = null;
+      let hitZombie = null, hitPoint = null;
       for (let p = 0; p < w.pellets; p++) {
         const sx = (Math.random() - 0.5) * w.spread * (state.zoomed ? 0.35 : 1);
         const sy = (Math.random() - 0.5) * w.spread * (state.zoomed ? 0.35 : 1);
@@ -1348,12 +1507,10 @@
         if (hits.length > 0) {
           endPt = hits[0].point;
           if (hits[0].object.userData && hits[0].object.userData.zIdx !== undefined) {
-            hitZombie = state.zombies[hits[0].object.userData.zIdx];
-            hitPoint = hits[0].point;
+            hitZombie = state.zombies[hits[0].object.userData.zIdx]; hitPoint = hits[0].point;
           }
         }
-        const tracerColor = state.feverTimer > 0 ? (Math.random() * 0xffffff | 0) : w.color;
-        spawnTracer(muzzleOrigin, endPt, tracerColor);
+        spawnTracer(muzzleOrigin, endPt, state.feverTimer > 0 ? (Math.random() * 0xffffff | 0) : w.color);
       }
 
       if (hitZombie) {
@@ -1361,37 +1518,30 @@
         if (hitZombie.isCorrect) {
           hm.classList.remove('wrong'); hm.style.opacity = '1';
           clearTimeout(hm._t); hm._t = setTimeout(() => { hm.style.opacity = '0'; }, 140);
-          playBeep('correct');
-          spawnParticles(hitPoint, 0xfacc15, 18);
-
-          state.correctCount++;
-          state.combo++;
-          state.maxCombo = Math.max(state.maxCombo, state.combo);
+          playSFX('correct');
+          spawnParticles(hitPoint, 0xfacc15, 20);
+          state.correctCount++; state.combo++; state.maxCombo = Math.max(state.maxCombo, state.combo);
           state.hp = Math.min(state.maxHp, state.hp + 6);
-          w.mag = w.magSize; // 答對立刻自動補滿彈匣！
-
+          w.mag = w.magSize;
           if (state.combo > 0 && state.combo % 5 === 0) {
             state.feverTimer = 8.0;
-            showToast(`🔥 連對 ${state.combo} 題！啟動 8 秒無限子彈狂熱模式！`, 'rgba(217, 119, 6, 0.95)');
+            showToast(`🔥 連對 ${state.combo} 題！啟動 8 秒無限子彈狂熱模式！`, 'linear-gradient(135deg, #f59e0b, #ea580c)');
           } else {
-            showToast(`✅ 答對「${hitZombie.item.label}」！連擊 ×${state.combo}（自動補彈）`);
+            showToast(`✅ 答對「${hitZombie.item.label}」！連擊 ×${state.combo}`);
           }
           nextQuestion();
         } else {
           hm.classList.add('wrong'); hm.style.opacity = '1';
           clearTimeout(hm._t); hm._t = setTimeout(() => { hm.style.opacity = '0'; }, 140);
-          playBeep('wrong');
+          playSFX('wrong');
           spawnParticles(hitPoint, 0xef4444, 8);
-          state.wrongCount++;
-          state.combo = 0;
-          hitZombie.speed += 0.45;
+          state.wrongCount++; state.combo = 0; hitZombie.speed += 0.4;
           if (currentTarget) wrongMap.set(currentTarget.label, currentTarget);
-          showToast(`❌ 射錯了！那是「${hitZombie.item.label}」，再聽一次！`, 'rgba(220, 38, 38, 0.94)');
+          showToast(`❌ 射錯了！那是「${hitZombie.item.label}」，再聽一次！`, 'linear-gradient(135deg, #ef4444, #b91c1c)');
           speakItem(currentTarget);
           updateHUD();
         }
       }
-
       if (w.mag === 0) reloadWeapon();
     }
 
@@ -1403,19 +1553,15 @@
       radarCtx.fillStyle = 'rgba(15, 23, 42, 0.85)'; radarCtx.fillRect(0, 0, W, H);
       const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
       const toR = (wx, wz) => [cx + ((wx - state.playerPos.x) * cosY - (wz - state.playerPos.z) * sinY) * sc, cy + ((wx - state.playerPos.x) * sinY + (wz - state.playerPos.z) * cosY) * sc];
-
-      radarCtx.fillStyle = '#f87171';
-      state.zombies.forEach(z => {
-        const [px, py] = toR(z.mesh.position.x, z.mesh.position.z);
-        radarCtx.beginPath(); radarCtx.arc(px, py, 3.2, 0, Math.PI * 2); radarCtx.fill();
-      });
+      radarCtx.fillStyle = '#fb7185';
+      state.zombies.forEach(z => { const [px, py] = toR(z.mesh.position.x, z.mesh.position.z); radarCtx.beginPath(); radarCtx.arc(px, py, 3.2, 0, Math.PI * 2); radarCtx.fill(); });
       radarCtx.fillStyle = '#ffffff';
       radarCtx.beginPath(); radarCtx.moveTo(cx, cy - 5); radarCtx.lineTo(cx - 4, cy + 4); radarCtx.lineTo(cx + 4, cy + 4); radarCtx.closePath(); radarCtx.fill();
       radarCtx.restore();
     }
 
     // =========================================================================
-    // 4. 控制綁定（含已修復的電腦滑鼠 Pointer Lock 與平板觸控）
+    // 5. 控制與主迴圈
     // =========================================================================
     const touchZones = document.getElementById('touch-zones');
     const joystickBase = document.getElementById('joystick-base');
@@ -1429,8 +1575,7 @@
       for (const t of e.changedTouches) {
         if (t.clientX < window.innerWidth * 0.45 && leftTouchId === null) {
           leftTouchId = t.identifier; joyOrigin = { x: t.clientX, y: t.clientY };
-          joystickBase.style.left = `${t.clientX}px`; joystickBase.style.top = `${t.clientY}px`;
-          joystickBase.style.display = 'block';
+          joystickBase.style.left = `${t.clientX}px`; joystickBase.style.top = `${t.clientY}px`; joystickBase.style.display = 'block';
         } else if (t.clientX >= window.innerWidth * 0.45 && rightTouchId === null) {
           rightTouchId = t.identifier; lastLook = { x: t.clientX, y: t.clientY };
         }
@@ -1473,9 +1618,7 @@
     const keys = {};
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if (e.code === 'KeyP' || (e.code === 'Escape' && document.pointerLockElement !== canvas)) {
-        if (state.running) togglePause();
-      }
+      if (e.code === 'KeyP' || (e.code === 'Escape' && document.pointerLockElement !== canvas)) { if (state.running) togglePause(); }
       if (!state.running || state.paused) return;
       if (e.code === 'KeyH') speakItem(currentTarget);
       if (e.code === 'KeyR') reloadWeapon();
@@ -1493,24 +1636,17 @@
       if (!isLocked && e.target !== touchZones && e.target !== canvas) return;
       if (e.button === 0) {
         if (canvas.requestPointerLock && !isLocked) { try { canvas.requestPointerLock(); } catch (err) {} }
-        state.isFiring = true;
-        isMouseDragging = !isLocked;
-        lastMouse = { x: e.clientX, y: e.clientY };
+        state.isFiring = true; isMouseDragging = !isLocked; lastMouse = { x: e.clientX, y: e.clientY };
         tryFire(performance.now() / 1000);
-      } else if (e.button === 2) {
-        toggleZoom();
-      }
+      } else if (e.button === 2) toggleZoom();
     });
     window.addEventListener('mouseup', () => { state.isFiring = false; isMouseDragging = false; });
-    document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement !== canvas) { state.isFiring = false; isMouseDragging = false; }
-    });
+    document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) { state.isFiring = false; isMouseDragging = false; } });
     window.addEventListener('mousemove', e => {
       if (!state.running || state.paused) return;
       const sens = (state.zoomed ? 0.0014 : 0.0024) * state.sensitivity;
       if (document.pointerLockElement === canvas) {
-        state.yaw -= e.movementX * sens;
-        state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - e.movementY * sens));
+        state.yaw -= e.movementX * sens; state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - e.movementY * sens));
       } else if (isMouseDragging) {
         state.yaw -= (e.clientX - lastMouse.x) * sens * 1.4;
         state.pitch = Math.max(-Math.PI/2.3, Math.min(Math.PI/2.3, state.pitch - (e.clientY - lastMouse.y) * sens * 1.4));
@@ -1539,14 +1675,15 @@
       state.sensitivity = parseFloat(e.target.value);
       document.getElementById('sens-val').textContent = `${state.sensitivity.toFixed(1)}x`;
     });
+    document.getElementById('rate-slider').addEventListener('input', e => {
+      speechRate = parseFloat(e.target.value);
+      document.getElementById('rate-val').textContent = `${speechRate.toFixed(2)}x`;
+    });
 
     function startGame() {
-      buildActiveDeck();
-      wrongMap.clear();
-      clearZombies();
+      buildActiveDeck(); wrongMap.clear(); clearZombies();
       state.particles.forEach(p => scene.remove(p.mesh)); state.particles = [];
       state.tracers.forEach(t => { scene.remove(t.line); t.line.geometry.dispose(); t.line.material.dispose(); }); state.tracers = [];
-
       weapons = weaponDefs.map(w => ({ ...w, mag: w.magSize }));
       state.hp = 100; state.correctCount = 0; state.wrongCount = 0;
       state.combo = 0; state.maxCombo = 0; state.feverTimer = 0;
@@ -1554,13 +1691,9 @@
       state.yaw = 0; state.pitch = 0; state.playerPos.set(0, 1.7, 0);
       state.playerVelY = 0; state.onGround = true;
 
-      buildMap(selectedMapKey);
-      selectWeapon(0);
-      startScreen.style.display = 'none';
-      gameoverScreen.style.display = 'none';
-      pauseScreen.style.display = 'none';
-      hud.style.display = 'block';
-      state.running = true;
+      buildMap(selectedMapKey); selectWeapon(0);
+      startScreen.style.display = 'none'; gameoverScreen.style.display = 'none'; pauseScreen.style.display = 'none';
+      hud.style.display = 'block'; state.running = true;
       nextQuestion();
     }
 
@@ -1568,71 +1701,45 @@
       state.running = false; state.isFiring = false;
       if (state.zoomed) toggleZoom(false);
       if (document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
-      hud.style.display = 'none';
-      gameoverScreen.style.display = 'flex';
+      hud.style.display = 'none'; gameoverScreen.style.display = 'flex';
       saveStats(state.correctCount, state.maxCombo);
 
       const total = state.correctCount + state.wrongCount;
       const acc = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
-      document.getElementById('final-stats').textContent =
-        `本局答對 ${state.correctCount} 題 ｜ 正確率 ${acc}% ｜ 最高連擊 ×${state.maxCombo}`;
-
+      document.getElementById('final-stats').textContent = `本局答對 ${state.correctCount} 題 ｜ 正確率 ${acc}% ｜ 最高連擊 ×${state.maxCombo}`;
       const wrongArr = [...wrongMap.values()];
-      const wrap = document.getElementById('wrong-review-wrap');
-      const allOk = document.getElementById('all-correct-msg');
-      const list = document.getElementById('wrong-list');
+      const wrap = document.getElementById('wrong-review-wrap'), allOk = document.getElementById('all-correct-msg'), list = document.getElementById('wrong-list');
       list.innerHTML = '';
       if (wrongArr.length > 0) {
         wrap.style.display = 'block'; allOk.style.display = 'none';
         wrongArr.forEach(item => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'wrong-chip';
-          chip.textContent = `🔊 ${item.label}`;
-          chip.onclick = () => speakItem(item);
+          const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'wrong-chip';
+          chip.textContent = `🔊 ${item.label}`; chip.onclick = () => speakItem(item);
           list.appendChild(chip);
         });
-      } else {
-        wrap.style.display = 'none'; allOk.style.display = 'block';
-      }
+      } else { wrap.style.display = 'none'; allOk.style.display = 'block'; }
     }
 
     document.getElementById('btn-start').addEventListener('click', startGame);
     document.getElementById('btn-restart').addEventListener('click', startGame);
 
-    // =========================================================================
-    // 5. 主迴圈
-    // =========================================================================
     let lastTime = performance.now();
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
 
       if (state.running && !state.paused) {
-        camera.rotation.y = state.yaw;
-        camera.rotation.x = state.pitch;
-
-        if (state.feverTimer > 0) {
-          state.feverTimer = Math.max(0, state.feverTimer - dt);
-          updateHUD();
-        }
+        camera.rotation.y = state.yaw; camera.rotation.x = state.pitch;
+        if (state.feverTimer > 0) { state.feverTimer = Math.max(0, state.feverTimer - dt); updateHUD(); }
         if (state.reloading) {
           state.reloadTimer -= dt;
-          if (state.reloadTimer <= 0) {
-            weapons[state.currentWeapon].mag = weapons[state.currentWeapon].magSize;
-            state.reloading = false;
-            updateHUD();
-          }
+          if (state.reloadTimer <= 0) { weapons[state.currentWeapon].mag = weapons[state.currentWeapon].magSize; state.reloading = false; updateHUD(); }
         }
 
         let mx = state.moveInput.x, mz = state.moveInput.y;
-        if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
-        if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
-        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-        const len = Math.hypot(mx, mz);
-        if (len > 1) { mx /= len; mz /= len; }
+        if (keys['KeyW'] || keys['ArrowUp']) mz -= 1; if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+        if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1; if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+        const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
 
         const spd = state.zoomed ? 4.4 : 7.8;
         const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
@@ -1642,63 +1749,49 @@
         if (!checkCollision(new THREE.Vector3(state.playerPos.x, 1.7, np.z))) state.playerPos.z = np.z;
 
         if (!state.onGround) {
-          state.playerVelY -= 19 * dt;
-          state.playerPos.y += state.playerVelY * dt;
+          state.playerVelY -= 19 * dt; state.playerPos.y += state.playerVelY * dt;
           if (state.playerPos.y <= 1.7) { state.playerPos.y = 1.7; state.playerVelY = 0; state.onGround = true; }
         }
         camera.position.copy(state.playerPos);
-
         gunRoot.position.z += (-0.45 - gunRoot.position.z) * 14 * dt;
         gunRoot.rotation.x += (0 - gunRoot.rotation.x) * 14 * dt;
-
         if (state.isFiring) tryFire(now / 1000);
 
-        // 更新目標喪屍移動與分離
         state.zombies.forEach((z, idx) => {
           const toP = new THREE.Vector3(state.playerPos.x - z.mesh.position.x, 0, state.playerPos.z - z.mesh.position.z);
           const dist = toP.length();
           if (dist > 0.01) {
-            toP.normalize();
-            z.mesh.rotation.y = Math.atan2(toP.x, toP.z);
+            toP.normalize(); z.mesh.rotation.y = Math.atan2(toP.x, toP.z);
             if (dist > 1.7) {
               const sep = new THREE.Vector3();
               state.zombies.forEach((oz, j) => {
                 if (j === idx) return;
-                const dx = z.mesh.position.x - oz.mesh.position.x, dz = z.mesh.position.z - oz.mesh.position.z;
-                const d = Math.hypot(dx, dz);
+                const dx = z.mesh.position.x - oz.mesh.position.x, dz = z.mesh.position.z - oz.mesh.position.z, d = Math.hypot(dx, dz);
                 if (d > 0.01 && d < 2.2) { sep.x += (dx / d) * (2.2 - d); sep.z += (dz / d) * (2.2 - d); }
               });
               const dir = toP.clone().add(sep).normalize();
-              const nx = z.mesh.position.x + dir.x * z.speed * dt;
-              const nz = z.mesh.position.z + dir.z * z.speed * dt;
+              const nx = z.mesh.position.x + dir.x * z.speed * dt, nz = z.mesh.position.z + dir.z * z.speed * dt;
               if (!checkCollision(new THREE.Vector3(nx, 0, z.mesh.position.z))) z.mesh.position.x = nx;
               if (!checkCollision(new THREE.Vector3(z.mesh.position.x, 0, nz))) z.mesh.position.z = nz;
-              const sw = Math.sin(now * 0.008 + z.phase) * 0.55;
-              z.lLeg.rotation.x = sw; z.rLeg.rotation.x = -sw;
+              const sw = Math.sin(now * 0.008 + z.phase) * 0.55; z.lLeg.rotation.x = sw; z.rLeg.rotation.x = -sw;
             } else {
               z.attackCooldown -= dt;
               if (z.attackCooldown <= 0) {
-                z.attackCooldown = 1.25;
-                state.hp -= 10;
-                const dv = document.getElementById('damage-vignette');
-                dv.style.opacity = '1';
+                z.attackCooldown = 1.25; state.hp -= 10;
+                const dv = document.getElementById('damage-vignette'); dv.style.opacity = '1';
                 clearTimeout(dv._t); dv._t = setTimeout(() => { dv.style.opacity = '0'; }, 200);
-                updateHUD();
-                if (state.hp <= 0) endGame();
+                updateHUD(); if (state.hp <= 0) endGame();
               }
             }
           }
         });
 
         for (let i = state.particles.length - 1; i >= 0; i--) {
-          const p = state.particles[i];
-          p.life -= dt; p.vel.y -= 9.8 * dt;
-          p.mesh.position.addScaledVector(p.vel, dt);
+          const p = state.particles[i]; p.life -= dt; p.vel.y -= 9.8 * dt; p.mesh.position.addScaledVector(p.vel, dt);
           if (p.life <= 0) { scene.remove(p.mesh); state.particles.splice(i, 1); }
         }
         for (let i = state.tracers.length - 1; i >= 0; i--) {
-          const t = state.tracers[i];
-          t.life -= dt;
+          const t = state.tracers[i]; t.life -= dt;
           if (t.life <= 0) { scene.remove(t.line); t.line.geometry.dispose(); t.line.material.dispose(); state.tracers.splice(i, 1); }
         }
         drawRadar();
@@ -1707,7 +1800,6 @@
         camera.position.set(Math.sin(a) * 20, 6.5, Math.cos(a) * 20);
         camera.lookAt(0, 1.5, 0);
       }
-
       renderer.render(scene, camera);
     }
 
