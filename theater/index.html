@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>動畫故事 & 影片小劇院・快樂學習小教室</title>
+  <meta name="description" content="專為幼兒園與國小打造！涵蓋注音、英文 ABC、數字時鐘與國小生字四大主題：公版經典改編互動動畫故事＋精選安全教學影院。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F43F5E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: #FFFDF6;
+      background-image: radial-gradient(#FDE68A 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+      color: #3B3A36;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 舞台環境動畫 */
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(26px); }
+    }
+    .stage-cloud-slow { animation: cloudDrift 11s ease-in-out infinite; }
+    .stage-cloud-med { animation: cloudDrift 7.5s ease-in-out infinite reverse; }
+
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .stage-sun { transform-box: fill-box; transform-origin: center; animation: sunPulse 4.5s ease-in-out infinite; }
+
+    @keyframes treeSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    .stage-sway { animation: treeSway 4.8s ease-in-out infinite; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .stage-twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+    /* 角色動作動畫 */
+    @keyframes actorIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes actorBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-8px) rotate(1.5deg); }
+    }
+    @keyframes actorHop {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      35% { transform: translateY(-16px) scaleY(1.04); }
+      65% { transform: translateY(0) scaleY(0.95); }
+    }
+    @keyframes actorWalk {
+      0%, 100% { transform: translateX(-8px) translateY(0) rotate(-2deg); }
+      50% { transform: translateX(8px) translateY(-6px) rotate(2deg); }
+    }
+    .actor-anim-idle { animation: actorIdle 3.2s ease-in-out infinite; }
+    .actor-anim-bob { animation: actorBob 2.2s ease-in-out infinite; }
+    .actor-anim-hop { animation: actorHop 1.5s ease-in-out infinite; }
+    .actor-anim-walk { animation: actorWalk 2.1s ease-in-out infinite; }
+
+    /* 角色眨眼 */
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.12); }
+    }
+    .actor-eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blinkEyes 4.2s infinite;
+    }
+
+    /* 可點擊角色光暈與點擊彈跳 */
+    .stage-actor.is-clickable { cursor: pointer; }
+    @keyframes haloPulse {
+      0%, 100% { opacity: 0.14; transform: scale(0.95); }
+      50% { opacity: 0.34; transform: scale(1.08); }
+    }
+    .actor-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 2.2s ease-in-out infinite; }
+
+    @keyframes actorPop {
+      0% { filter: brightness(1); }
+      35% { filter: brightness(1.18) drop-shadow(0 0 12px rgba(250, 204, 21, 0.8)); }
+      100% { filter: brightness(1); }
+    }
+    .actor-pop-trigger { animation: actorPop 0.45s ease-out; }
+
+    @keyframes surpriseIn {
+      0% { transform: scale(0) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .actor-surprise-in { transform-box: fill-box; transform-origin: center; animation: surpriseIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes bubblePop {
+      0% { transform: translate(-50%, -85%) scale(0.7); opacity: 0; }
+      100% { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+    }
+    .animate-bubble-pop { animation: bubblePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes stageParticle {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); opacity: 0; }
+    }
+    .animate-stage-particle { animation: stageParticle 0.9s ease-out forwards; }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-gentle-shake { animation: gentleShake 0.35s ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-[#FFFDF6]/95 backdrop-blur-md border-b-2 border-amber-200/80 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white border-2 border-amber-200 text-amber-900 text-xs sm:text-sm font-black hover:bg-amber-50 transition-colors shadow-sm">
+          <span>←</span>
+          <span>回首頁</span>
+        </a>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black text-amber-950 flex items-center gap-1.5">
+            <span>🎬</span>
+            <span>動畫故事 & 影片小劇院</span>
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="px-3.5 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black flex items-center gap-1.5">
+          <span>⭐</span>
+          <span id="theaterStarsText">0 顆星星</span>
+        </div>
+        <button type="button" id="theaterMuteBtn"
+          class="px-3 py-1.5 rounded-2xl bg-white border-2 border-amber-200 text-amber-900 text-xs sm:text-sm font-black hover:bg-amber-50">
+          🔊 聲音開
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+    <!-- 主分頁切換（故事劇場 / 精選教學影院） -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-5">
+      <div class="inline-flex p-1.5 rounded-3xl bg-amber-100/90 border-2 border-amber-200 shadow-sm">
+        <button type="button" id="tabStoriesBtn"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black bg-white text-amber-950 shadow-sm transition-all">
+          📖 互動動畫故事劇場
+        </button>
+        <button type="button" id="tabVideosBtn"
+          class="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black text-amber-800 hover:text-amber-950 transition-all">
+          📺 精選安全教學影院
+        </button>
+      </div>
+
+      <!-- 四大主題篩選 -->
+      <div class="flex flex-wrap gap-2" id="categoryFilterBar">
+        <button type="button" data-cat="all" class="cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-amber-500 text-white shadow-sm">🌟 全部</button>
+        <button type="button" data-cat="zhuyin" class="cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white border-2 border-amber-200 text-amber-800 hover:bg-amber-50">✏️ 注音</button>
+        <button type="button" data-cat="english" class="cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white border-2 border-sky-200 text-sky-800 hover:bg-sky-50">🔤 英文 ABC</button>
+        <button type="button" data-cat="numbers" class="cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white border-2 border-violet-200 text-violet-800 hover:bg-violet-50">🔢 數字時鐘</button>
+        <button type="button" data-cat="hanzi" class="cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white border-2 border-emerald-200 text-emerald-800 hover:bg-emerald-50">📝 國小生字</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 1：互動動畫故事劇場 -->
+    <!-- =================================================================== -->
+    <section id="storiesPanel">
+
+      <!-- 故事清單畫面 -->
+      <div id="storyListView">
+        <div class="rounded-3xl bg-gradient-to-r from-amber-100 via-rose-50 to-sky-100 border-2 border-amber-200 p-4 sm:p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-amber-950">✨ 公版經典故事改編・會動會說話的學習繪本</h2>
+            <p class="text-xs sm:text-sm font-bold text-stone-600 mt-1">
+              每個故事都支援「👆 點點看互動模式」與「🤖 自動說故事模式」，點舞台角色還會有可愛對話與標準發音喔！
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-white border border-amber-200 text-xs font-black text-amber-800 shrink-0">
+            免網路外連・零廣告
+          </span>
+        </div>
+
+        <div id="storyCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </div>
+
+      <!-- 故事播放器畫面（點進某部故事後展開） -->
+      <div id="storyPlayerView" class="hidden space-y-4">
+        <div class="rounded-3xl bg-white border-4 border-amber-200 p-4 sm:p-5 shadow-md space-y-4">
+          <!-- 播放器頂部列 -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <button type="button" id="spCloseBtn"
+                class="px-3.5 py-2 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 text-xs sm:text-sm font-black hover:bg-amber-100">
+                ← 回故事列表
+              </button>
+              <div>
+                <h2 id="spStoryTitle" class="text-base sm:text-xl font-black text-amber-950"></h2>
+                <p id="spSceneLabel" class="text-xs font-bold text-stone-500"></p>
+              </div>
+            </div>
+
+            <!-- 雙模式切換按鈕 -->
+            <div class="flex items-center gap-2">
+              <button type="button" id="spModeInteractive">👆 點點看模式</button>
+              <button type="button" id="spModeAuto">🤖 自動說故事</button>
+            </div>
+          </div>
+
+          <!-- 進度圓點與模式提示 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p id="spAutoStatus" class="text-xs font-bold text-amber-800"></p>
+            <div id="spProgressDots" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <!-- 16:9 SVG 互動動畫舞台 -->
+          <div id="spStageContainer"></div>
+
+          <!-- 旁白字幕條＋重聽按鈕 -->
+          <div class="rounded-2xl bg-amber-50/90 border-2 border-amber-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <p id="spNarrationText" class="text-sm sm:text-lg font-bold text-stone-800 leading-relaxed flex-1"></p>
+            <button type="button" id="spReplayBtn"
+              class="px-4 py-2 rounded-2xl bg-white border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-black hover:bg-amber-100 shrink-0">
+              🔊 再聽一次旁白
+            </button>
+          </div>
+
+          <!-- 互動小任務區 -->
+          <div id="spPromptBox"></div>
+
+          <!-- 上一幕 / 下一幕控制列 -->
+          <div class="flex items-center justify-between pt-1">
+            <button type="button" id="spPrevBtn"
+              class="px-5 py-2.5 rounded-2xl bg-stone-100 text-stone-700 font-black text-sm hover:bg-stone-200 transition-colors">
+              ← 上一幕
+            </button>
+            <button type="button" id="spNextBtn"
+              class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-sm shadow-md hover:brightness-105 transition-all">
+              下一幕 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 分頁 2：精選安全教學影院 (YouTube) -->
+    <!-- =================================================================== -->
+    <section id="videosPanel" class="hidden space-y-5">
+
+      <!-- 影院說明與家長鎖入口 -->
+      <div class="rounded-3xl bg-gradient-to-r from-rose-50 via-amber-50 to-indigo-50 border-2 border-rose-200 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-rose-950">📺 四大主題精選教學影院（安全內嵌模式）</h2>
+          <p class="text-xs sm:text-sm font-bold text-stone-600 mt-1">
+            精選巧虎 TV、FOOD 超人、Super Simple ABCs、Numberblocks、YOYOTV、臺北酷課雲等官方免費影片，在站內專心觀看！
+          </p>
+        </div>
+        <button type="button" id="vpParentToggleBtn"
+          class="px-4 py-2.5 rounded-2xl bg-white border-2 border-rose-300 text-rose-800 text-xs sm:text-sm font-black shadow-sm hover:bg-rose-50 shrink-0">
+          🔒 家長自訂片單
+        </button>
+      </div>
+
+      <!-- 簡易家長鎖驗證框 -->
+      <div id="vpParentGateBox" class="hidden rounded-3xl bg-white border-4 border-amber-300 p-5 shadow-md max-w-md">
+        <h3 class="font-black text-amber-950 text-base mb-1">🔐 家長驗證（避免小朋友誤刪）</h3>
+        <p class="text-xs font-bold text-stone-500 mb-3">請算一下這題簡單的加法以解鎖自訂片單：</p>
+        <div class="flex items-center gap-2">
+          <span id="vpMathQuestion" class="px-3 py-2 rounded-xl bg-amber-100 font-black text-amber-950 text-base"></span>
+          <input id="vpMathInput" type="number" inputmode="numeric" placeholder="輸入答案"
+            class="w-28 px-3 py-2 rounded-xl border-2 border-amber-200 font-bold text-sm focus:outline-none focus:border-amber-400" />
+          <button type="button" id="vpMathSubmit"
+            class="px-4 py-2 rounded-xl bg-amber-500 text-white font-black text-sm hover:bg-amber-600">
+            解鎖
+          </button>
+        </div>
+        <p id="vpMathError" class="text-xs font-bold text-rose-600 mt-2"></p>
+      </div>
+
+      <!-- 家長自訂新增影片表單（解鎖後顯示） -->
+      <div id="vpParentFormBox" class="hidden rounded-3xl bg-white border-4 border-emerald-300 p-5 shadow-md space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-black text-emerald-950 text-base">➕ 家長新增專屬 YouTube 教學影片</h3>
+          <button type="button" id="vpLockParentBtn"
+            class="px-3 py-1 rounded-xl bg-stone-100 text-stone-700 text-xs font-black hover:bg-stone-200">
+            🔒 重新上鎖
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <input id="vpCustomUrl" type="text" placeholder="貼上 YouTube 網址或影片 ID（如 youtu.be/xxx）"
+            class="md:col-span-2 px-3.5 py-2.5 rounded-2xl border-2 border-emerald-200 text-sm font-bold focus:outline-none focus:border-emerald-400" />
+          <select id="vpCustomCategory"
+            class="px-3.5 py-2.5 rounded-2xl border-2 border-emerald-200 text-sm font-bold bg-white focus:outline-none focus:border-emerald-400">
+            <option value="zhuyin">✏️ 注音符號</option>
+            <option value="english">🔤 英文 ABC</option>
+            <option value="numbers">🔢 數字與時鐘</option>
+            <option value="hanzi">📝 國小生字</option>
+          </select>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="vpCustomTitle" type="text" placeholder="自訂影片標題（例如：小寶最愛的 ABC 歌曲）"
+            class="flex-1 px-3.5 py-2.5 rounded-2xl border-2 border-emerald-200 text-sm font-bold focus:outline-none focus:border-emerald-400" />
+          <button type="button" id="vpAddCustomBtn"
+            class="px-5 py-2.5 rounded-2xl bg-emerald-500 text-white font-black text-sm shadow-sm hover:bg-emerald-600">
+            加入片單
+          </button>
+        </div>
+        <p id="vpFormMsg" class="text-xs font-bold"></p>
+      </div>
+
+      <!-- 正在播放的 YouTube 影院區 -->
+      <div id="vpActiveSection" class="hidden rounded-3xl bg-white border-4 border-rose-300 p-4 sm:p-5 shadow-md space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="vpNowTitle" class="text-base sm:text-xl font-black text-stone-900"></h3>
+            <p id="vpNowChannel" class="text-xs sm:text-sm font-bold text-rose-700 mt-0.5"></p>
+          </div>
+          <button type="button" id="vpClosePlayerBtn"
+            class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-black hover:bg-stone-200 shrink-0">
+            ✕ 收合播放器
+          </button>
+        </div>
+
+        <div id="vpPlayerFrameWrap" class="w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-inner"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-stone-500">
+          <p id="vpNowDesc"></p>
+          <a id="vpExternalLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="text-rose-600 hover:underline shrink-0">
+            若無法內嵌播放，點此於 YouTube 開啟 ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- 影片卡片網格 -->
+      <div id="vpVideoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="py-6 px-4 text-center text-xs text-amber-900/60 font-bold">
+    <p>💡 互動故事皆改編自無版權公版經典；教學影片採用 YouTube 隱私安全內嵌模式，自訂片單與星星進度皆儲存在本機。</p>
+  </footer>
+
+  <!-- 載入劇院模組 -->
+  <script src="./audio-engine.js"></script>
+  <script src="./stage-renderer.js"></script>
+  <script src="./stories-db.js"></script>
+  <script src="./story-player.js"></script>
+  <script src="./videos-db.js"></script>
+  <script src="./video-player.js"></script>
+
+  <script>
+    (function initTheaterApp() {
+      'use strict';
+
+      const PROGRESS_KEY = 'theater_progress_v1';
+      let currentTab = 'stories';
+      let currentCategory = 'all';
+      let progress = { completedStories: [], watchedVideos: [], stars: 0 };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(PROGRESS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              progress.completedStories = Array.isArray(parsed.completedStories) ? parsed.completedStories : [];
+              progress.watchedVideos = Array.isArray(parsed.watchedVideos) ? parsed.watchedVideos : [];
+              progress.stars = Number(parsed.stars) || 0;
+            }
+          }
+        } catch (e) {}
+        updateStarsBadge();
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+        } catch (e) {}
+        updateStarsBadge();
+      }
+
+      function updateStarsBadge() {
+        const el = document.getElementById('theaterStarsText');
+        if (el) el.textContent = `${progress.stars} 顆星星`;
+      }
+
+      function markStoryCompleted(storyId) {
+        if (!progress.completedStories.includes(storyId)) {
+          progress.completedStories.push(storyId);
+          progress.stars += 3;
+          saveProgress();
+          renderStoryCards();
+        }
+      }
+
+      function markVideoWatched(videoId) {
+        if (!progress.watchedVideos.includes(videoId)) {
+          progress.watchedVideos.push(videoId);
+          progress.stars += 1;
+          saveProgress();
+        }
+      }
+
+      function renderStoryCards() {
+        const grid = document.getElementById('storyCardsGrid');
+        if (!grid) return;
+        const list = window.TheaterStories.getByCategory(currentCategory);
+
+        grid.innerHTML = list
+          .map((story) => {
+            const done = progress.completedStories.includes(story.id);
+            return `
+              <div class="rounded-3xl bg-white border-4 ${story.themeBorder} shadow-[0_8px_0_0_rgba(251,191,36,0.22)] p-6 flex flex-col justify-between transition-transform hover:-translate-y-1">
+                <div>
+                  <div class="flex items-start justify-between gap-3 mb-4">
+                    <div class="w-16 h-16 rounded-3xl bg-gradient-to-br ${story.themeGradient} flex items-center justify-center text-4xl shadow-md border-4 border-white shrink-0">
+                      ${story.emoji}
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-1.5">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-black ${story.themeSoft}">${story.categoryLabel}</span>
+                      <span class="px-2.5 py-1 rounded-full text-xs font-black bg-stone-100 text-stone-600">${story.badge}</span>
+                      ${done ? '<span class="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">⭐ 已看完</span>' : ''}
+                    </div>
+                  </div>
+                  <h3 class="text-xl sm:text-2xl font-black text-stone-900 mb-2">${story.title}</h3>
+                  <p class="text-sm font-medium text-stone-600 leading-relaxed mb-4">${story.subtitle}</p>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between text-xs font-bold text-stone-500">
+                    <span>🎞️ 共 ${story.scenes.length} 幕互動動畫</span>
+                    <span>⏱️ ${story.duration}</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" data-open-story="${story.id}" data-mode="interactive"
+                      class="py-3 px-3 rounded-2xl bg-gradient-to-r ${story.themeGradient} text-white font-black text-xs sm:text-sm shadow-sm hover:brightness-105 active:scale-95 transition-all">
+                      👆 點點看互動
+                    </button>
+                    <button type="button" data-open-story="${story.id}" data-mode="auto"
+                      class="py-3 px-3 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 font-black text-xs sm:text-sm hover:bg-amber-100 active:scale-95 transition-all">
+                      🤖 自動說故事
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('[data-open-story]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-open-story');
+            const mode = btn.getAttribute('data-mode');
+            window.TheaterAudio.playSfx('pop');
+            window.TheaterStoryPlayer.open(id, { mode });
+          });
+        });
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        const storiesPanel = document.getElementById('storiesPanel');
+        const videosPanel = document.getElementById('videosPanel');
+        const tabStoriesBtn = document.getElementById('tabStoriesBtn');
+        const tabVideosBtn = document.getElementById('tabVideosBtn');
+
+        if (tab === 'stories') {
+          window.TheaterVideoPlayer.stopVideo();
+          storiesPanel.classList.remove('hidden');
+          videosPanel.classList.add('hidden');
+          tabStoriesBtn.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black bg-white text-amber-950 shadow-sm transition-all';
+          tabVideosBtn.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black text-amber-800 hover:text-amber-950 transition-all';
+        } else {
+          window.TheaterStoryPlayer.close();
+          storiesPanel.classList.add('hidden');
+          videosPanel.classList.remove('hidden');
+          tabVideosBtn.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black bg-white text-rose-700 shadow-sm transition-all';
+          tabStoriesBtn.className = 'flex-1 sm:flex-none px-5 py-2.5 rounded-2xl text-sm sm:text-base font-black text-amber-800 hover:text-amber-950 transition-all';
+        }
+      }
+
+      function updateCategoryPills() {
+        document.querySelectorAll('.cat-pill').forEach((btn) => {
+          const cat = btn.getAttribute('data-cat');
+          const active = cat === currentCategory;
+          if (active) {
+            btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-amber-500 text-white shadow-sm';
+          } else {
+            btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black bg-white border-2 border-amber-200 text-amber-900 hover:bg-amber-50';
+          }
+        });
+      }
+
+      // 初始化
+      loadProgress();
+      window.TheaterStoryPlayer.init({ onStoryComplete: markStoryCompleted });
+      window.TheaterVideoPlayer.init({
+        onVideoWatch: markVideoWatched,
+        initialWatched: progress.watchedVideos,
+      });
+      renderStoryCards();
+
+      document.getElementById('tabStoriesBtn').addEventListener('click', () => switchTab('stories'));
+      document.getElementById('tabVideosBtn').addEventListener('click', () => switchTab('videos'));
+
+      document.querySelectorAll('.cat-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentCategory = btn.getAttribute('data-cat') || 'all';
+          updateCategoryPills();
+          renderStoryCards();
+          window.TheaterVideoPlayer.setCategory(currentCategory);
+        });
+      });
+
+      const muteBtn = document.getElementById('theaterMuteBtn');
+      muteBtn.addEventListener('click', () => {
+        const nextMuted = !window.TheaterAudio.isMuted();
+        window.TheaterAudio.setMuted(nextMuted);
+        muteBtn.textContent = nextMuted ? '🔇 已靜音' : '🔊 聲音開';
+      });
+
+      // 支援從 URL query 帶入預設分類或分頁（例如 ?cat=zhuyin&tab=videos）
+      const params = new URLSearchParams(window.location.search);
+      const qCat = params.get('cat');
+      const qTab = params.get('tab');
+      if (qCat && ['all', 'zhuyin', 'english', 'numbers', 'hanzi'].includes(qCat)) {
+        currentCategory = qCat;
+        updateCategoryPills();
+        renderStoryCards();
+        window.TheaterVideoPlayer.setCategory(currentCategory);
+      }
+      if (qTab === 'videos') {
+        switchTab('videos');
+      }
+    })();
+  </script>
+</body>
+</html>
