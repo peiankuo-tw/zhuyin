@@ -335,13 +335,13 @@
         <div class="flex flex-wrap gap-2 mb-4">
           <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">📚 康軒／南一／翰林題庫</span>
           <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">⚡ 速答爆擊・BREAK斷招</span>
-          <span class="px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">🎵 5大關卡獨立奇幻配樂</span>
-          <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">⚙️ 可關倒數・練習模式</span>
+          <span class="px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">🎵 6大關卡獨立配樂＋注音校正</span>
+          <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">🎤 語音＋✍️手寫作答</span>
         </div>
 
         <div class="bg-indigo-50/90 rounded-2xl p-3.5 border border-indigo-200/80 mb-4 flex justify-between items-center text-xs sm:text-sm font-bold text-indigo-900">
           <span>🛡️ 字靈戰記通關進度</span>
-          <span id="wordFighterProgressText" class="px-3 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700">0 / 5 關卡已通關</span>
+          <span id="wordFighterProgressText" class="px-3 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700">0 / 6 關卡已通關</span>
         </div>
 
         <div class="flex items-center justify-between text-indigo-600 font-black text-base sm:text-lg">
@@ -465,7 +465,7 @@
           const obj = JSON.parse(rawWf);
           const textEl = document.getElementById('wordFighterProgressText');
           if (textEl && obj && Array.isArray(obj.clearedStages)) {
-            textEl.textContent = `${obj.clearedStages.length} / 5 關卡已通關`;
+            textEl.textContent = `${obj.clearedStages.length} / 6 關卡已通關`;
           }
         }
       } catch (err) {
