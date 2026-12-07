@@ -313,6 +313,43 @@
         </div>
       </a>
 
+      <!-- 卡片 7：字靈戰記・符文格鬥 -->
+      <a href="./word-fighter/"
+        class="card-3d group block md:col-span-2 rounded-3xl bg-white border-4 border-indigo-200 hover:border-indigo-400 shadow-[0_8px_0_0_#C7D2FE] hover:shadow-[0_12px_0_0_#A5B4FC] p-6 sm:p-8 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-br from-indigo-500 via-purple-500 to-sky-500 flex items-center justify-center text-3xl sm:text-4xl shadow-md border-4 border-white shrink-0 group-hover:rotate-3 transition-transform">
+            ⚔️
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-700 border border-indigo-200">
+            全新 RO 奇幻風・國字格鬥
+          </span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-black text-indigo-950 mb-2 group-hover:text-indigo-600 transition-colors">
+          字靈戰記・符文格鬥闖關
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 font-medium leading-relaxed mb-4">
+          結合康軒／南一／翰林 1～6 年級課本生字、部首拼字、國小必學成語與成語接龍！選對國字立即發動劍氣、烈焰、落雷與星隕奧義，限時速答觸發 1.5x 爆擊與斷招！內建 5 大關卡專屬配樂與無倒數練習模式。
+        </p>
+
+        <div class="flex flex-wrap gap-2 mb-4">
+          <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">📚 康軒／南一／翰林題庫</span>
+          <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">⚡ 速答爆擊・BREAK斷招</span>
+          <span class="px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 text-xs font-bold">🎵 5大關卡獨立奇幻配樂</span>
+          <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">⚙️ 可關倒數・練習模式</span>
+        </div>
+
+        <div class="bg-indigo-50/90 rounded-2xl p-3.5 border border-indigo-200/80 mb-4 flex justify-between items-center text-xs sm:text-sm font-bold text-indigo-900">
+          <span>🛡️ 字靈戰記通關進度</span>
+          <span id="wordFighterProgressText" class="px-3 py-0.5 rounded-full bg-white border border-indigo-200 text-indigo-700">0 / 5 關卡已通關</span>
+        </div>
+
+        <div class="flex items-center justify-between text-indigo-600 font-black text-base sm:text-lg">
+          <span>進入字靈戰記・符文格鬥</span>
+          <span class="w-9 h-9 rounded-2xl bg-indigo-100 group-hover:bg-indigo-500 group-hover:text-white flex items-center justify-center transition-colors">→</span>
+        </div>
+      </a>
+
     </div>
   </main>
 
@@ -419,6 +456,20 @@
         }
       } catch (err) {
         console.warn('無法讀取小劇院進度：', err);
+      }
+
+      // 7. 讀取字靈戰記通關進度 (word-fighter-progress-v1)
+      try {
+        const rawWf = localStorage.getItem('word-fighter-progress-v1');
+        if (rawWf) {
+          const obj = JSON.parse(rawWf);
+          const textEl = document.getElementById('wordFighterProgressText');
+          if (textEl && obj && Array.isArray(obj.clearedStages)) {
+            textEl.textContent = `${obj.clearedStages.length} / 5 關卡已通關`;
+          }
+        }
+      } catch (err) {
+        console.warn('無法讀取字靈戰記進度：', err);
       }
     })();
   </script>
